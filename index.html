@@ -389,6 +389,16 @@
 .bbb-ott-chat-results-bar{height:10px; background:rgba(255,255,255,.08); border:1px solid var(--bbb-line); border-radius:99px; overflow:hidden; margin-top:6px;}
 .bbb-ott-chat-results-fill{height:100%; width:0; border-radius:99px; position:relative; overflow:hidden; transition:width 1.3s cubic-bezier(.2,.8,.2,1); box-shadow:0 2px 10px rgba(0,0,0,.25);}
 .bbb-ott-chat-results-fill::after{content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.65) 50%,transparent 75%); transform:translateX(-120%); animation:bbbOttChatResShine 2s ease infinite;}
+/* site-90: slim version for the live panel (overlay + fullscreen chat) — same
+   card, much smaller: 22px photos, 3px bars, tighter padding and type. */
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-in{padding:6px;}
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-title{font-size:11px;}
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-row{padding:4px 5px; margin-top:4px; gap:6px;}
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-ava{flex-basis:22px; width:22px; height:22px;}
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-ava img{width:22px; height:22px;}
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-rank{width:12px; height:12px; font-size:8px; right:-3px; bottom:-3px;}
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-top{font-size:11px;}
+.bbb-ott-chat-results--slim .bbb-ott-chat-results-bar{height:3px; margin-top:3px;}
 .bbb-ott-msg{display:flex; gap:9px; align-items:flex-start; animation:bbbOttIn .35s ease;}
 @keyframes bbbOttIn{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:none;}}
 .bbb-ott-av{flex:0 0 30px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; color:#fff; border:1px solid rgba(255,255,255,.28); box-shadow:0 2px 8px rgba(0,0,0,.35); text-shadow:0 1px 2px rgba(0,0,0,.35); position:relative; overflow:hidden;}
@@ -2104,6 +2114,89 @@
       });
     });
   }
+  /* site-90: slim results card for the live panel (overlay + fullscreen).
+     Same real totals, same cache, but built as a standalone element so the
+     tree renderer (which rebuilds its list on every new message) can insert
+     one after every 20th thread. No ad here: ad scripts must not reload on
+     every rebuild. Returns the card; fills it in once counts arrive. */
+  function bbbOttOvResultsCard(){
+    if (typeof VOTE99 === "undefined" || !VOTE99 || !VOTE99.length) return null;
+    var card = document.createElement("div");
+    card.className = "bbb-ott-chat-results bbb-ott-chat-results--slim";
+    var inner = document.createElement("div");
+    inner.className = "bbb-ott-chat-results-in";
+    var title = document.createElement("div");
+    title.className = "bbb-ott-chat-results-title";
+    var dot = document.createElement("span");
+    dot.className = "bbb-ott-chat-results-live";
+    title.appendChild(dot);
+    var t = document.createElement("span");
+    t.textContent = "লাইভ ভোটের রেজাল্ট";
+    title.appendChild(t);
+    inner.appendChild(title);
+    card.appendChild(inner);
+    bbbOttChatResultsCounts(function(counts){
+      if (!counts || !card.isConnected) { if (card.parentNode) card.parentNode.removeChild(card); return; }
+      var order = VOTE99.slice().sort(function(a, b){ return (counts[b.key] || 0) - (counts[a.key] || 0); });
+      var total = 0;
+      order.forEach(function(c){ total += counts[c.key] || 0; });
+      if (total <= 0) total = 1;
+      order.forEach(function(c, i){
+        var v = counts[c.key] || 0;
+        var pct = v / total * 100;
+        var row = document.createElement("div");
+        row.className = "bbb-ott-chat-results-row" + (i === 0 ? " bbb-ott-chat-results-row--lead" : "");
+        var av = document.createElement("div");
+        av.className = "bbb-ott-chat-results-ava";
+        var im = document.createElement("img");
+        im.src = c.photo; im.alt = c.short;
+        im.onerror = function(){ im.remove(); };
+        av.appendChild(im);
+        var rank = document.createElement("span");
+        rank.className = "bbb-ott-chat-results-rank";
+        rank.textContent = String(i + 1);
+        av.appendChild(rank);
+        var mid = document.createElement("div");
+        mid.className = "bbb-ott-chat-results-mid";
+        var top = document.createElement("div");
+        top.className = "bbb-ott-chat-results-top";
+        var nm = document.createElement("span");
+        var nb = document.createElement("b");
+        nb.textContent = c.short;
+        nm.appendChild(nb);
+        var val = document.createElement("span");
+        var pctEl = document.createElement("b");
+        pctEl.textContent = "0%";
+        val.appendChild(pctEl);
+        val.appendChild(document.createTextNode(" · "));
+        var cntEl = document.createElement("span");
+        cntEl.textContent = "0";
+        val.appendChild(cntEl);
+        top.appendChild(nm); top.appendChild(val);
+        var bar = document.createElement("div");
+        bar.className = "bbb-ott-chat-results-bar";
+        var fill = document.createElement("div");
+        fill.className = "bbb-ott-chat-results-fill";
+        fill.style.background = i === 0 ? "linear-gradient(90deg,#FDE68A,#F59E0B,#D4AF37)" : (i === 1 ? "linear-gradient(90deg,#C4B5FD,#7C3AED)" : (i === 2 ? "linear-gradient(90deg,#FBCFE8,#EC4899)" : "linear-gradient(90deg,#BAE6FD,#0EA5E9)"));
+        bar.appendChild(fill);
+        mid.appendChild(top); mid.appendChild(bar);
+        row.appendChild(av); row.appendChild(mid);
+        inner.appendChild(row);
+        requestAnimationFrame(function(){
+          fill.style.width = pct + "%";
+          var start = null;
+          (function step(ts){
+            if (start === null) start = ts;
+            var p = Math.min(1, (ts - start) / 1000);
+            pctEl.textContent = (pct * p).toFixed(1) + "%";
+            cntEl.textContent = Math.round(v * p).toLocaleString("en-US");
+            if (p < 1) requestAnimationFrame(step);
+          })(performance.now());
+        });
+      });
+    });
+    return card;
+  }
   function showChatEmpty(){
     if (chatEmpty || Object.keys(chatRows).length) return;
     chatEmpty = document.createElement("div");
@@ -2549,7 +2642,7 @@
       if (!threads[top.id]) { threads[top.id] = { top: top, replies: [] }; order.push(top.id); }
       if (m.id !== top.id) threads[top.id].replies.push(m);
     });
-    order.forEach(function(tid){
+    order.forEach(function(tid, idx){
       var th = threads[tid];
       var div = document.createElement("div");
       div.className = "bbb-ott-ov-msg";
@@ -2568,6 +2661,13 @@
         div.appendChild(rc);
       }
       listEl.appendChild(div);
+      /* site-90: after every 20th thread in the live panel, show the slim
+         vote-results card (real poll_votes totals). The panel only keeps the
+         last 30 threads, so normally one card shows, after message 20. */
+      if ((idx + 1) % 20 === 0) {
+        var resCard = bbbOttOvResultsCard();
+        if (resCard) listEl.appendChild(resCard);
+      }
     });
     listEl.scrollTop = listEl.scrollHeight;
   }
