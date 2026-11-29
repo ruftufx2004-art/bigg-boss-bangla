@@ -365,6 +365,30 @@
 .bbb-ott-chat-ad{display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 0 2px; min-height:56px; overflow:hidden;}
 .bbb-ott-chat-ad small{font-size:8px; letter-spacing:.15em; color:#5f6175; margin-bottom:2px;}
 .bbb-ott-chat-ad .bbb-ott-ad{margin:0;}
+/* site-89: premium vote-results card inside the chat feed. Every 5 top-level
+   comments it alternates with the ad (ad, results, ad, results...). Real
+   totals from poll_votes, small contestant photos, no Leader text, no extra
+   lines — only the title, name, photo, bar, % and count. Video is untouched. */
+@keyframes bbbOttChatResIn{from{opacity:0; transform:translateY(10px);}to{opacity:1; transform:none;}}
+@keyframes bbbOttChatResBorder{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+@keyframes bbbOttChatResShine{0%{transform:translateX(-120%);}100%{transform:translateX(140%);}}
+@keyframes bbbOttChatResGlow{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.5),0 0 12px rgba(212,175,55,.3);}50%{box-shadow:0 0 0 4px rgba(212,175,55,.1),0 0 22px rgba(212,175,55,.5);}}
+@keyframes bbbOttChatResLive{0%,100%{transform:scale(1); opacity:1;}50%{transform:scale(1.5); opacity:.5;}}
+.bbb-ott-chat-results{border-radius:16px; padding:2px; background:linear-gradient(110deg,#D4AF37,#7C3AED,#EC4899,#D4AF37); background-size:200% 200%; animation:bbbOttChatResBorder 5s ease infinite, bbbOttChatResIn .5s cubic-bezier(.2,.8,.2,1) both;}
+.bbb-ott-chat-results-in{background:rgba(30,16,60,.92); border-radius:14px; padding:12px;}
+.bbb-ott-chat-results-title{display:flex; align-items:center; gap:7px; font-size:14px; font-weight:800;}
+.bbb-ott-chat-results-live{width:8px; height:8px; border-radius:50%; background:#22c55e; display:inline-block; animation:bbbOttChatResLive 1.4s ease infinite;}
+.bbb-ott-chat-results-row{display:flex; gap:10px; align-items:center; padding:9px; border:1px solid var(--bbb-line); border-radius:12px; margin-top:8px; background:rgba(255,255,255,.04);}
+.bbb-ott-chat-results-row--lead{border-color:#D4AF37; animation:bbbOttChatResGlow 2.4s ease-in-out infinite;}
+.bbb-ott-chat-results-ava{position:relative; flex:0 0 42px; width:42px; height:42px;}
+.bbb-ott-chat-results-ava img{width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.25); display:block;}
+.bbb-ott-chat-results-row--lead .bbb-ott-chat-results-ava img{border-color:#D4AF37;}
+.bbb-ott-chat-results-rank{position:absolute; right:-4px; bottom:-4px; width:18px; height:18px; border-radius:50%; background:#7c3aed; color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+.bbb-ott-chat-results-mid{flex:1; min-width:0;}
+.bbb-ott-chat-results-top{display:flex; justify-content:space-between; gap:8px; font-size:13px;}
+.bbb-ott-chat-results-bar{height:10px; background:rgba(255,255,255,.08); border:1px solid var(--bbb-line); border-radius:99px; overflow:hidden; margin-top:6px;}
+.bbb-ott-chat-results-fill{height:100%; width:0; border-radius:99px; position:relative; overflow:hidden; transition:width 1.3s cubic-bezier(.2,.8,.2,1); box-shadow:0 2px 10px rgba(0,0,0,.25);}
+.bbb-ott-chat-results-fill::after{content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.65) 50%,transparent 75%); transform:translateX(-120%); animation:bbbOttChatResShine 2s ease infinite;}
 .bbb-ott-msg{display:flex; gap:9px; align-items:flex-start; animation:bbbOttIn .35s ease;}
 @keyframes bbbOttIn{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:none;}}
 .bbb-ott-av{flex:0 0 30px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; color:#fff; border:1px solid rgba(255,255,255,.28); box-shadow:0 2px 8px rgba(0,0,0,.35); text-shadow:0 1px 2px rgba(0,0,0,.35); position:relative; overflow:hidden;}
@@ -1983,6 +2007,103 @@
     ad.appendChild(box);
     list.appendChild(ad);
   }
+  /* site-89: premium vote-results card in the chat feed. Real totals from
+     poll_votes (same source as the video overlay), sorted by votes, small
+     contestant photos from /contestants/*.jpg. No Leader text, no extra
+     lines. Counts in English digits. Cached 60s so a burst of cards on
+     load does not hammer Supabase. */
+  var bbbOttChatInsertToggle = "ad";
+  var bbbOttChatResultsCache = {counts: null, at: 0};
+  function bbbOttChatResultsCounts(cb){
+    var now = Date.now();
+    if (bbbOttChatResultsCache.counts && (now - bbbOttChatResultsCache.at) < 60000) { cb(bbbOttChatResultsCache.counts); return; }
+    fetch(sbBase() + "poll_votes?select=name,count", {headers: sbHeaders()}).then(function(r){
+      if (!r.ok) throw new Error("sb");
+      return r.json();
+    }).then(function(rows){
+      var counts = {};
+      (rows || []).forEach(function(x){ if (x && typeof x.name === "string") counts[x.name] = parseInt(x.count, 10) || 0; });
+      bbbOttChatResultsCache = {counts: counts, at: Date.now()};
+      cb(counts);
+    }).catch(function(){ cb(null); });
+  }
+  function bbbOttInsertChatResults(){
+    var card = document.createElement("div");
+    card.className = "bbb-ott-chat-results";
+    var inner = document.createElement("div");
+    inner.className = "bbb-ott-chat-results-in";
+    var title = document.createElement("div");
+    title.className = "bbb-ott-chat-results-title";
+    var dot = document.createElement("span");
+    dot.className = "bbb-ott-chat-results-live";
+    title.appendChild(dot);
+    var t = document.createElement("span");
+    t.textContent = "লাইভ ভোটের রেজাল্ট";
+    title.appendChild(t);
+    inner.appendChild(title);
+    card.appendChild(inner);
+    list.appendChild(card);
+    bbbOttChatResultsCounts(function(counts){
+      if (!counts || !card.isConnected) { card.remove(); return; }
+      var order = VOTE99.slice().sort(function(a, b){ return (counts[b.key] || 0) - (counts[a.key] || 0); });
+      var total = 0;
+      order.forEach(function(c){ total += counts[c.key] || 0; });
+      if (total <= 0) total = 1;
+      order.forEach(function(c, i){
+        var v = counts[c.key] || 0;
+        var pct = v / total * 100;
+        var row = document.createElement("div");
+        row.className = "bbb-ott-chat-results-row" + (i === 0 ? " bbb-ott-chat-results-row--lead" : "");
+        var av = document.createElement("div");
+        av.className = "bbb-ott-chat-results-ava";
+        var im = document.createElement("img");
+        im.src = c.photo; im.alt = c.short;
+        im.onerror = function(){ im.remove(); };
+        av.appendChild(im);
+        var rank = document.createElement("span");
+        rank.className = "bbb-ott-chat-results-rank";
+        rank.textContent = String(i + 1);
+        av.appendChild(rank);
+        var mid = document.createElement("div");
+        mid.className = "bbb-ott-chat-results-mid";
+        var top = document.createElement("div");
+        top.className = "bbb-ott-chat-results-top";
+        var nm = document.createElement("span");
+        var nb = document.createElement("b");
+        nb.textContent = c.short;
+        nm.appendChild(nb);
+        var val = document.createElement("span");
+        var pctEl = document.createElement("b");
+        pctEl.textContent = "0%";
+        val.appendChild(pctEl);
+        val.appendChild(document.createTextNode(" · "));
+        var cntEl = document.createElement("span");
+        cntEl.textContent = "0";
+        val.appendChild(cntEl);
+        top.appendChild(nm); top.appendChild(val);
+        var bar = document.createElement("div");
+        bar.className = "bbb-ott-chat-results-bar";
+        var fill = document.createElement("div");
+        fill.className = "bbb-ott-chat-results-fill";
+        fill.style.background = i === 0 ? "linear-gradient(90deg,#FDE68A,#F59E0B,#D4AF37)" : (i === 1 ? "linear-gradient(90deg,#C4B5FD,#7C3AED)" : (i === 2 ? "linear-gradient(90deg,#FBCFE8,#EC4899)" : "linear-gradient(90deg,#BAE6FD,#0EA5E9)"));
+        bar.appendChild(fill);
+        mid.appendChild(top); mid.appendChild(bar);
+        row.appendChild(av); row.appendChild(mid);
+        inner.appendChild(row);
+        requestAnimationFrame(function(){
+          fill.style.width = pct + "%";
+          var start = null;
+          (function step(ts){
+            if (start === null) start = ts;
+            var p = Math.min(1, (ts - start) / 1200);
+            pctEl.textContent = (pct * p).toFixed(1) + "%";
+            cntEl.textContent = Math.round(v * p).toLocaleString("en-US");
+            if (p < 1) requestAnimationFrame(step);
+          })(performance.now());
+        });
+      });
+    });
+  }
   function showChatEmpty(){
     if (chatEmpty || Object.keys(chatRows).length) return;
     chatEmpty = document.createElement("div");
@@ -2283,7 +2404,10 @@
       chatThreads[m.id] = replies;
       list.appendChild(thread);
       bbbOttChatMsgCount++;
-      if (bbbOttChatMsgCount % 6 === 0) bbbOttInsertChatAd();
+      if (bbbOttChatMsgCount % 5 === 0) {
+        if (bbbOttChatInsertToggle === "ad") { bbbOttInsertChatAd(); bbbOttChatInsertToggle = "results"; }
+        else { bbbOttInsertChatResults(); bbbOttChatInsertToggle = "ad"; }
+      }
     }
     if (scroll && nearBottom) list.scrollTop = list.scrollHeight;
   }
