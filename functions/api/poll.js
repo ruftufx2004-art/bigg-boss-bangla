@@ -1,4 +1,5 @@
 // Cloudflare Pages Function: Hotstar-style 99-vote panel (site-47).
+// Env-var refresh 2026-11-29: redeploy to pick up corrected SUPABASE_SERVICE_KEY.
 // Each device gets 99 votes total, distributed among the 4 nominated
 // contestants. Votes live in Supabase:
 //   poll_votes (name, count) — shared totals (carried over from the old poll)
