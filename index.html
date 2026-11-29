@@ -426,6 +426,7 @@
 .bbb-ott-msg--me .bbb-ott-msg-body b{color:var(--bbb-gold);}
 .bbb-ott-msg--me .bbb-ott-msg-body p{color:#fff;}
 .bbb-ott-badge-me{font-size:9px; padding:1px 6px; border-radius:12px; background:var(--bbb-gold); color:#000; font-weight:800; margin-left:4px; font-family:'Poppins',sans-serif;}
+.bbb-ott-badge-admin{font-size:9px; padding:1px 6px; border-radius:12px; background:#7c3aed; color:#fff; font-weight:800; margin-left:4px; font-family:'Poppins',sans-serif;}
 .bbb-ott-msg-actions{display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:5px; align-items:center;}
 .bbb-ott-msg-actions button{padding:2px 6px; border:0; border-radius:12px; background:transparent; color:#9a9bb0; font-size:11px; font-weight:600; cursor:pointer; font-family:'Poppins',sans-serif;}
 .bbb-ott-msg-actions button:hover{background:rgba(255,255,255,.08); color:#fff;}
@@ -2643,6 +2644,8 @@
     while (cur.parent && chatData[cur.parent] && guard++ < 10) cur = chatData[cur.parent];
     return chatThreads[cur.id] || null;
   }
+  /* Site-99: ADMIN badge — only Samiya's own messages (her Google id). */
+  function bbbOttIsAdminMsg(m){ return !!(m && m.author === "g_" + ADMIN_GOOGLE_ID); }
   function renderChatMsg(m, scroll){
     if (chatRows[m.id]) { chatData[m.id] = m; refreshChatMsg(m); bbbOttDropChatImg(chatRows[m.id], m); return; }
     chatData[m.id] = m;
@@ -2667,6 +2670,7 @@
     var b = document.createElement("b");
     b.textContent = m.name;
     body.appendChild(b);
+    if (bbbOttIsAdminMsg(m)) { var ab = document.createElement("span"); ab.className = "bbb-ott-badge-admin"; ab.textContent = "ADMIN"; body.appendChild(ab); }
     if (myPostedIds.has(m.id)) { var tag = document.createElement("span"); tag.className = "bbb-ott-badge-me"; tag.textContent = "YOU"; body.appendChild(tag); }
     var tm = document.createElement("span");
     tm.className = "bbb-ott-msg-time";
@@ -2838,7 +2842,9 @@
         pb.textContent = " " + (pinned.name || "Fan");
         var ptx = document.createElement("span");
         ptx.textContent = " " + (pinned.text || "");
-        pd.appendChild(pt); pd.appendChild(pb); pd.appendChild(ptx);
+        pd.appendChild(pt); pd.appendChild(pb);
+        if (bbbOttIsAdminMsg(pinned)) { var pab = document.createElement("span"); pab.className = "bbb-ott-badge-admin"; pab.textContent = "ADMIN"; pd.appendChild(pab); }
+        pd.appendChild(ptx);
         if (bbbOttImgVisible(pinned)) pd.appendChild(bbbOttChatImgEl(pinned, "bbb-ott-ov-img"));
         pinnedEl.appendChild(pd);
         pinnedEl.hidden = false;
@@ -2867,7 +2873,9 @@
       tm.textContent = new Date(th.top.t || 0).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
       var tx = document.createElement("span");
       tx.textContent = " " + (th.top.text || "");
-      div.appendChild(b); div.appendChild(tm); div.appendChild(tx);
+      div.appendChild(b);
+      if (bbbOttIsAdminMsg(th.top)) { var ab2 = document.createElement("span"); ab2.className = "bbb-ott-badge-admin"; ab2.textContent = "ADMIN"; div.appendChild(ab2); }
+      div.appendChild(tm); div.appendChild(tx);
       if (bbbOttImgVisible(th.top)) div.appendChild(bbbOttChatImgEl(th.top, "bbb-ott-ov-img"));
       if (th.replies.length) {
         var rc = document.createElement("div");
@@ -2995,13 +3003,33 @@
           .then(function(u){
             var md2 = (u && u.user_metadata) || {};
             var ph = md2.avatar_url || md2.picture || md2.avatar || "";
-            if (ph && ph.indexOf("http") === 0) { googleUser.avatar = ph; saveGoogleUser(); renderAuth(); }
+            if (ph && ph.indexOf("http") === 0) { googleUser.avatar = ph; saveGoogleUser(); renderAuth(); bbbOttSyncMyPhoto(); upsertProfile(); }
           }).catch(function(){});
       } catch (e3) {}
     }
+    /* Site-99: stored Google photo? Sync old messages to it (once per photo). */
+    bbbOttSyncMyPhoto();
   }
   function saveGoogleUser(){
     try { if (googleUser) localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify(googleUser)); else localStorage.removeItem(GOOGLE_USER_KEY); } catch (e) {}
+  }
+  /* Site-99: photo sync — when this user has a real Google photo, update
+     their older messages (which still carry the old site avatar) to it.
+     One PATCH, filtered by their own author id; runs at most once per
+     photo (localStorage flag) and fails silently. */
+  function bbbOttSyncMyPhoto(){
+    if (typeof googleUser === "undefined" || !googleUser || !googleUser.id) return;
+    var ph = googleUser.avatar || "";
+    if (!ph || ph.indexOf("http") !== 0 || ph.indexOf("/avatars/") >= 0) return;
+    var flag = "bbb-photo-synced-" + googleUser.id;
+    try { if (localStorage.getItem(flag) === ph) return; } catch (e) {}
+    try {
+      fetch(sbBase() + "chat_messages?author=eq." + encodeURIComponent("g_" + googleUser.id), {
+        method: "PATCH",
+        headers: Object.assign({"Content-Type": "application/json"}, sbHeaders()),
+        body: JSON.stringify({photo: ph})
+      }).then(function(r){ if (r.ok) { try { localStorage.setItem(flag, ph); } catch (e2) {} } }).catch(function(){});
+    } catch (e3) {}
   }
   /* Vote key: "g_" + Google user id. Null when logged out (no voting). */
   /* Vote key: "g_" + Google id + today's Dhaka date, so each Gmail gets a
@@ -3059,6 +3087,7 @@
         saveGoogleUser();
         renderAuth();
         hideLoginPop();
+        bbbOttSyncMyPhoto();
         applyStoredName();
         upsertProfile();
         vote99LoadMineLocal();
