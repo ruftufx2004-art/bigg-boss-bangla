@@ -366,7 +366,7 @@
 
 /* ---------- Chat ---------- */
 .bbb-ott-chat{
-  display:flex; flex-direction:column; min-height:0; height:680px; max-height:720px; border-radius:12px; overflow:hidden;
+  position:relative; display:flex; flex-direction:column; min-height:0; height:680px; max-height:720px; border-radius:12px; overflow:hidden;
   background:rgba(139,92,246,.10); border:1px solid var(--bbb-line);
   backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 20px 60px rgba(0,0,0,.55);
 }
@@ -376,7 +376,10 @@
 }
 .bbb-ott-chat-head h2{margin:0; font-size:15px; font-weight:700;}
 .bbb-ott-chat-head span{font-size:11px; color:var(--bbb-muted);}
-.bbb-ott-chat-list{flex:1 1 auto; min-height:200px; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:10px; scroll-behavior:smooth;}
+.bbb-ott-chat-list{flex:1 1 auto; min-height:200px; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:10px; scroll-behavior:smooth; -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 28px); mask-image:linear-gradient(180deg, transparent 0, #000 28px);}
+/* Site-100: scroll-to-bottom button — shows only when the user scrolled up. */
+.bbb-ott-chat-tobottom{position:absolute; right:14px; bottom:76px; z-index:6; width:42px; height:42px; border-radius:50%; border:0; background:#7c3aed; color:#fff; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:0;}
+.bbb-ott-chat-tobottom-n{position:absolute; top:-4px; right:-4px; min-width:17px; height:17px; border-radius:999px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 4px; border:2px solid #1a1033;}
 .bbb-ott-chat-list::-webkit-scrollbar{width:6px;}
 .bbb-ott-chat-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12); border-radius:12px;}
 .bbb-ott-chat-ad{display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 0 2px; min-height:56px; overflow:hidden;}
@@ -1048,6 +1051,7 @@
       </div>
       <div class="bbb-ott-chat-pinned" id="bbb-ott-chat-pinned" hidden></div>
       <div class="bbb-ott-chat-list" id="bbb-ott-chat-list" aria-live="polite"></div>
+      <button type="button" class="bbb-ott-chat-tobottom" id="bbb-ott-chat-tobottom" aria-label="নিচে যাও" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="bbb-ott-chat-tobottom-n" id="bbb-ott-chat-tobottom-n" hidden>0</span></button>
       <form class="bbb-ott-chat-form" id="bbb-ott-chat-form" autocomplete="off">
         <input type="text" id="bbb-ott-chat-input" maxlength="200" placeholder="আপনার মতামত লিখুন… Say something!" aria-label="Chat message" />
         <label class="bbb-ott-img-btn" title="ছবি যোগ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><input type="file" accept="image/*" class="bbb-ott-img-file" hidden /></label>
@@ -1927,6 +1931,31 @@
 
   /* ---------- Live chat — real shared comments (Facebook style) ---------- */
   var list  = $("#bbb-ott-chat-list");
+  /* Site-100: scroll-to-bottom button — appears when the user scrolled up
+     in the fan chat; the badge counts new messages that arrived meanwhile. */
+  var bbbOttToBottomBtn = $("#bbb-ott-chat-tobottom");
+  var bbbOttToBottomN = $("#bbb-ott-chat-tobottom-n");
+  var bbbOttUnreadCount = 0;
+  var bbbOttChatLoaded = false;
+  function bbbOttChatNearBottom(){ return list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
+  function bbbOttUpdateToBottomBtn(){
+    if (!bbbOttToBottomBtn) return;
+    var up = !bbbOttChatNearBottom();
+    bbbOttToBottomBtn.hidden = !up;
+    if (bbbOttToBottomN) {
+      bbbOttToBottomN.hidden = !(up && bbbOttUnreadCount > 0);
+      bbbOttToBottomN.textContent = bbbOttUnreadCount > 99 ? "99+" : String(bbbOttUnreadCount);
+    }
+  }
+  if (bbbOttToBottomBtn) bbbOttToBottomBtn.addEventListener("click", function(){
+    bbbOttUnreadCount = 0;
+    list.scrollTop = list.scrollHeight;
+    bbbOttUpdateToBottomBtn();
+  });
+  list.addEventListener("scroll", function(){
+    if (bbbOttChatNearBottom()) bbbOttUnreadCount = 0;
+    bbbOttUpdateToBottomBtn();
+  });
   var pinnedBox = $("#bbb-ott-chat-pinned");
   var bellBtn = $("#bbb-ott-chat-bell");
   var bellBadge = $("#bbb-ott-chat-bell-badge");
@@ -2719,6 +2748,8 @@
       }
       bbbOttSweepChatImages();
     }
+    /* Site-100: a new message while scrolled up counts as unread. */
+    if (bbbOttChatLoaded && !nearBottom) { bbbOttUnreadCount++; bbbOttUpdateToBottomBtn(); }
     if (scroll && nearBottom) list.scrollTop = list.scrollHeight;
   }
   function loadChat(){
@@ -2731,6 +2762,7 @@
       renderFsChat();
       bbbOttSweepChatImages();
       checkReplyNotifs();
+      bbbOttChatLoaded = true; bbbOttUpdateToBottomBtn();
     }).catch(function(){
       // Worker down — read the same chat straight from Supabase.
       chatDirect = true;
@@ -2742,6 +2774,7 @@
         renderFsChat();
         bbbOttSweepChatImages();
         checkReplyNotifs();
+        bbbOttChatLoaded = true; bbbOttUpdateToBottomBtn();
       }).catch(function(){});
     });
   }
