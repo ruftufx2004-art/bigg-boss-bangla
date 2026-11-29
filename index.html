@@ -183,6 +183,22 @@
 .bbb-ott-ov-form input{flex:1; min-width:0; padding:10px 12px; border-radius:20px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.12); color:#fff; outline:none;}
 .bbb-ott-ov-form input::placeholder{color:rgba(255,255,255,.65);}
 .bbb-ott-ov-form button{padding:10px 14px; border-radius:20px; border:none; background:#8b5cf6; color:#fff; cursor:pointer; font-weight:700;}
+.bbb-ott-ov-form, .bbb-ott-fs-chat-form{flex-wrap:wrap;}
+/* Chat images (site-97): minimal — a small icon button in the form, a
+   thumbnail in the message, tap to view full. No emoji in the UI. */
+.bbb-ott-chat-img{max-width:180px; max-height:180px; width:auto; height:auto; border-radius:10px; margin-top:6px; display:block; cursor:zoom-in; object-fit:cover;}
+.bbb-ott-ov-img{max-width:150px; max-height:150px; width:auto; height:auto; border-radius:8px; margin-top:4px; display:block; cursor:zoom-in; object-fit:cover;}
+.bbb-ott-img-btn{display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; flex:0 0 auto; border-radius:50%; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06); color:#c4b5fd; cursor:pointer; padding:0; align-self:center;}
+.bbb-ott-img-btn svg{width:18px; height:18px; display:block;}
+.bbb-ott-img-btn:disabled{opacity:.45; cursor:wait;}
+.bbb-ott-img-pick{display:none; align-items:center; gap:6px; font-size:11px; color:var(--bbb-muted);}
+.bbb-ott-img-pick.is-on{display:inline-flex;}
+.bbb-ott-img-pick img{width:28px; height:28px; border-radius:6px; object-fit:cover;}
+.bbb-ott-img-pick button{border:0; background:none; color:#fff; cursor:pointer; font-size:13px; padding:0 2px;}
+.bbb-ott-img-view{position:fixed; inset:0; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; z-index:9999; cursor:zoom-out;}
+.bbb-ott-img-view img{max-width:94vw; max-height:94vh; border-radius:10px;}
+.bbb-ott-chat-imgwrap{position:relative; display:inline-block;}
+.bbb-ott-img-del{position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.65); color:#fff; font-size:12px; line-height:1; cursor:pointer; padding:0;}
 .bbb-ott-ov-open{
   position:static; display:block; width:100%; margin-top:10px;
   padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.25);
@@ -832,6 +848,8 @@
           <div class="bbb-ott-fs-chat-list" id="bbb-ott-fs-chat-list"></div>
           <form class="bbb-ott-fs-chat-form" id="bbb-ott-fs-chat-form" autocomplete="off">
             <input type="text" id="bbb-ott-fs-chat-input" maxlength="200" placeholder="Comment লিখো..." aria-label="Chat message" />
+            <label class="bbb-ott-img-btn" title="ছবি যোগ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><input type="file" accept="image/*" class="bbb-ott-img-file" hidden /></label>
+            <span class="bbb-ott-img-pick"><img alt="" /><button type="button" title="ছবি সরান">✕</button></span>
             <button type="submit">Send</button>
           </form>
         </div>
@@ -846,6 +864,8 @@
         <div class="bbb-ott-ov-list" id="bbb-ott-ov-list"></div>
         <form class="bbb-ott-ov-form" id="bbb-ott-ov-form" autocomplete="off">
           <input type="text" id="bbb-ott-ov-input" maxlength="200" placeholder="Comment লিখো..." aria-label="Chat message" />
+          <label class="bbb-ott-img-btn" title="ছবি যোগ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><input type="file" accept="image/*" class="bbb-ott-img-file" hidden /></label>
+          <span class="bbb-ott-img-pick"><img alt="" /><button type="button" title="ছবি সরান">✕</button></span>
           <button type="submit">Send</button>
         </form>
       </div>
@@ -1028,6 +1048,8 @@
       <form class="bbb-ott-chat-form" id="bbb-ott-chat-form" autocomplete="off">
         <input type="text" id="bbb-ott-chat-name" maxlength="20" placeholder="নাম" aria-label="Your name" readonly />
         <input type="text" id="bbb-ott-chat-input" maxlength="200" placeholder="আপনার মতামত লিখুন… Say something!" aria-label="Chat message" />
+        <label class="bbb-ott-img-btn" title="ছবি যোগ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><input type="file" accept="image/*" class="bbb-ott-img-file" hidden /></label>
+        <span class="bbb-ott-img-pick"><img alt="" /><button type="button" title="ছবি সরান">✕</button></span>
         <button type="submit">Send</button>
       </form>
     </aside>
@@ -2238,12 +2260,12 @@
     return sbCuteName(deviceId);
   }
   function sbLoad(){
-    return fetch(sbBase() + "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author&order=t.desc&limit=100", {headers: sbHeaders()})
+    return fetch(sbBase() + "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&order=t.desc&limit=100", {headers: sbHeaders()})
       .then(function(r){ if (!r.ok) throw new Error("err"); return r.json(); })
       .then(function(rows){
         var list = (Array.isArray(rows) ? rows : []).reverse();
         /* Pinned messages must show even when older than the latest 100. */
-        return fetch(sbBase() + "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author&pinned=eq.true&order=t.asc&limit=10", {headers: sbHeaders()})
+        return fetch(sbBase() + "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&pinned=eq.true&order=t.asc&limit=10", {headers: sbHeaders()})
           .then(function(r2){ return r2.ok ? r2.json() : []; })
           .then(function(pinned){
             var byId = {};
@@ -2260,7 +2282,7 @@
       return Promise.resolve({ok: true, name: sbDirectName()});
     }
     if (body.action === "like" || body.action === "react") {
-      return fetch(sbBase() + "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author", {headers: sbHeaders()})
+      return fetch(sbBase() + "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url", {headers: sbHeaders()})
         .then(function(r){ if (!r.ok) throw new Error("err"); return r.json(); })
         .then(function(rows){
           if (!rows || !rows.length) throw new Error("err");
@@ -2285,13 +2307,14 @@
           }).then(function(r){ if (!r.ok) throw new Error("err"); return r.json(); })
           .then(function(rows2){
             var upd = (rows2 && rows2[0]) || m;
-            return {ok: true, message: {id: upd.id, name: upd.name, text: upd.text, t: upd.t, parent: upd.parent || null, likes: upd.likes || [], reacts: upd.reacts || {}, pinned: !!upd.pinned, author: upd.author || null}};
+            return {ok: true, message: {id: upd.id, name: upd.name, text: upd.text, t: upd.t, parent: upd.parent || null, likes: upd.likes || [], reacts: upd.reacts || {}, image_url: (typeof upd.image_url === "string") ? upd.image_url : null, pinned: !!upd.pinned, author: upd.author || null}};
           });
         });
     }
     // New message / reply (direct mode).
     var text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 200);
-    if (!text) return Promise.reject(new Error("empty"));
+    var image_url = bbbOttValidChatImg(body.image_url) ? body.image_url : null;
+    if (!text && !image_url) return Promise.reject(new Error("empty"));
     if (Date.now() - sbLastPostMs < 5000) return Promise.reject(new Error("too fast"));
     sbLastPostMs = Date.now();
     /* Google-logged-in users post under their Google profile (name + photo);
@@ -2309,6 +2332,7 @@
     var msg = {
       id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       name: name, text: text, t: Date.now(), parent: parent || null, likes: [], reacts: {}, photo: photo || null,
+      image_url: image_url,
       pinned: false,
       author: (typeof googleUser !== "undefined" && googleUser) ? ("g_" + googleUser.id) : device
     };
@@ -2338,6 +2362,162 @@
         chatDirect = true;
         return sbChatPost(body);
       });
+  }
+  /* ---------- Chat images (site-97): Supabase Storage, no card needed ----------
+     Uploads go straight from the browser to the "chat-images" bucket (public
+     read, anon insert capped at 512 KB by policy). The phone compresses the
+     image first (max 1280px, JPEG ~0.78), so a screenshot is ~100–200 KB.
+     The message stores only the public URL; the Worker checks the URL really
+     points at our bucket before saving it. Images show in BOTH chats (fan
+     chat + live overlay) because both render the same message.
+     Auto-delete: an image shows only while its top-level chat is among the
+     latest 50 top-level chats. Older images vanish silently — no text, no
+     placeholder — and the Worker deletes the file so the 1 GB quota lasts. */
+  var CHAT_IMG_KEEP = 50;
+  var CHAT_IMG_PREFIX = SB_URL + "/storage/v1/object/public/chat-images/";
+  function bbbOttValidChatImg(u){
+    return typeof u === "string" && u.indexOf(CHAT_IMG_PREFIX) === 0 && u.length <= 500 && u.indexOf("..") < 0;
+  }
+  function bbbOttImgTopId(m){
+    var cur = m, guard = 0;
+    while (cur.parent && chatData[cur.parent] && guard++ < 10) cur = chatData[cur.parent];
+    return cur.id;
+  }
+  function bbbOttImgVisible(m){
+    if (!m || !bbbOttValidChatImg(m.image_url)) return false;
+    if (m.pinned) return true;
+    var tops = Object.keys(chatData).map(function(id){ return chatData[id]; })
+      .filter(function(x){ return x && !x.parent; })
+      .sort(function(a, b){ return (b.t || 0) - (a.t || 0); })
+      .slice(0, CHAT_IMG_KEEP);
+    var tid = bbbOttImgTopId(m);
+    for (var i = 0; i < tops.length; i++) if (tops[i].id === tid) return true;
+    return false;
+  }
+  function bbbOttDropChatImg(row, m){
+    if (!row || !m) return;
+    var img = row.querySelector(".bbb-ott-chat-img");
+    if (img && !bbbOttImgVisible(m)) { var w = img.closest(".bbb-ott-chat-imgwrap"); if (w) w.remove(); else img.remove(); }
+  }
+  /* Silent sweep (fan chat renders incrementally, so old rows must lose
+     their image when they fall past the latest 50 — just remove the <img>,
+     leave the text exactly as it was). */
+  function bbbOttSweepChatImages(){
+    Object.keys(chatRows).forEach(function(id){
+      bbbOttDropChatImg(chatRows[id], chatData[id]);
+    });
+  }
+  function bbbOttViewChatImg(url){
+    var old = document.querySelector(".bbb-ott-img-view");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.className = "bbb-ott-img-view";
+    var im = document.createElement("img");
+    im.src = url; im.alt = "";
+    ov.appendChild(im);
+    ov.addEventListener("click", function(){ ov.remove(); });
+    document.querySelector(".bbb-ott-root").appendChild(ov);
+  }
+  function bbbOttChatImgEl(m, cls){
+    var wrap = document.createElement("span");
+    wrap.className = "bbb-ott-chat-imgwrap";
+    var img = document.createElement("img");
+    img.className = cls;
+    img.src = m.image_url;
+    img.alt = "";
+    img.loading = "lazy";
+    img.addEventListener("click", function(){ bbbOttViewChatImg(m.image_url); });
+    wrap.appendChild(img);
+    /* Admin only: a small × to delete a bad image (the Worker checks Admin). */
+    if (typeof myChatName === "function" && myChatName() === "Admin") {
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "bbb-ott-img-del";
+      del.textContent = "✕";
+      del.title = "ছবি মুছুন";
+      del.addEventListener("click", function(e){
+        e.stopPropagation();
+        chatPost({device: deviceId, action: "delimg", id: m.id}).then(function(){
+          chatData[m.id] = Object.assign({}, m, {image_url: null});
+          var row = chatRows[m.id];
+          if (row) { var w2 = row.querySelector(".bbb-ott-chat-imgwrap"); if (w2) w2.remove(); }
+          renderOverlayMsgs(); renderFsChat();
+        }).catch(function(){});
+      });
+      wrap.appendChild(del);
+    }
+    return wrap;
+  }
+  function bbbOttCompressImage(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function(){
+        URL.revokeObjectURL(url);
+        var w = im.naturalWidth || 0, h = im.naturalHeight || 0;
+        if (!w || !h) { reject(new Error("bad image")); return; }
+        var scale = Math.min(1, 1280 / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var cv = document.createElement("canvas");
+        cv.width = cw; cv.height = ch;
+        cv.getContext("2d").drawImage(im, 0, 0, cw, ch);
+        cv.toBlob(function(blob){ blob ? resolve(blob) : reject(new Error("compress")); }, "image/jpeg", 0.78);
+      };
+      im.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("bad image")); };
+      im.src = url;
+    });
+  }
+  function bbbOttUploadChatImage(blob){
+    var path = "chat/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+    return fetch(SB_URL + "/storage/v1/object/chat-images/" + path, {
+      method: "POST",
+      headers: {"apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON, "Content-Type": "image/jpeg"},
+      body: blob
+    }).then(function(r){ if (!r.ok) throw new Error("upload failed"); return CHAT_IMG_PREFIX + path; });
+  }
+  /* Wire one form's image button: pick → tiny preview chip with an × to
+     remove it. The file is uploaded only when the message is sent. */
+  function bbbOttWireChatImg(formEl){
+    if (!formEl) return;
+    var fileInput = formEl.querySelector(".bbb-ott-img-file");
+    var pick = formEl.querySelector(".bbb-ott-img-pick");
+    if (!fileInput || !pick) return;
+    fileInput.addEventListener("change", function(){
+      var f = fileInput.files && fileInput.files[0];
+      if (!f || f.type.indexOf("image/") !== 0) { fileInput.value = ""; return; }
+      var pv = pick.querySelector("img");
+      if (pv) pv.src = URL.createObjectURL(f);
+      pick.classList.add("is-on");
+    });
+    var rm = pick.querySelector("button");
+    if (rm) rm.addEventListener("click", function(){
+      fileInput.value = "";
+      pick.classList.remove("is-on");
+    });
+  }
+  /* Send a chat message, uploading a picked image first when there is one.
+     done(d) runs with the posted message, exactly like a text-only post. */
+  function bbbOttSendChat(formEl, text, done){
+    var fileInput = formEl ? formEl.querySelector(".bbb-ott-img-file") : null;
+    var pick = formEl ? formEl.querySelector(".bbb-ott-img-pick") : null;
+    var f = fileInput && fileInput.files && fileInput.files[0];
+    var nm = (typeof myChatName === "function" ? myChatName() : "") || "Fan";
+    if (!f) {
+      chatPost({device: deviceId, name: nm, text: text}).then(done).catch(function(){});
+      return;
+    }
+    var btn = formEl.querySelector("button[type=submit]");
+    if (btn) btn.disabled = true;
+    bbbOttCompressImage(f).then(function(blob){ return bbbOttUploadChatImage(blob); }).then(function(url){
+      return chatPost({device: deviceId, name: nm, text: text, image_url: url});
+    }).then(function(d){
+      if (fileInput) fileInput.value = "";
+      if (pick) pick.classList.remove("is-on");
+      if (btn) btn.disabled = false;
+      done(d);
+    }).catch(function(){
+      if (btn) btn.disabled = false;
+    });
   }
   function chatTotals(m){
     var likes = (m.likes || []).length, total = likes, parts = [];
@@ -2440,7 +2620,7 @@
     return chatThreads[cur.id] || null;
   }
   function renderChatMsg(m, scroll){
-    if (chatRows[m.id]) { chatData[m.id] = m; refreshChatMsg(m); return; }
+    if (chatRows[m.id]) { chatData[m.id] = m; refreshChatMsg(m); bbbOttDropChatImg(chatRows[m.id], m); return; }
     chatData[m.id] = m;
     hideChatEmpty();
     var nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
@@ -2482,6 +2662,7 @@
     var p = document.createElement("p");
     p.textContent = m.text;   // textContent keeps user input safe (no HTML injection)
     body.appendChild(p);
+    if (bbbOttImgVisible(m)) body.appendChild(bbbOttChatImgEl(m, "bbb-ott-chat-img"));
     renderChatActions(body, m);
     row.appendChild(av); row.appendChild(body);
     chatRows[m.id] = row;
@@ -2508,6 +2689,7 @@
         if (bbbOttChatInsertToggle === "ad") { bbbOttInsertChatAd(); bbbOttChatInsertToggle = "results"; }
         else { bbbOttInsertChatResults(); bbbOttChatInsertToggle = "ad"; }
       }
+      bbbOttSweepChatImages();
     }
     if (scroll && nearBottom) list.scrollTop = list.scrollHeight;
   }
@@ -2519,6 +2701,7 @@
       if (!d.messages.length) showChatEmpty();
       renderOverlayMsgs();
       renderFsChat();
+      bbbOttSweepChatImages();
       checkReplyNotifs();
     }).catch(function(){
       // Worker down — read the same chat straight from Supabase.
@@ -2529,6 +2712,7 @@
         if (!d.messages.length) showChatEmpty();
         renderOverlayMsgs();
         renderFsChat();
+        bbbOttSweepChatImages();
         checkReplyNotifs();
       }).catch(function(){});
     });
@@ -2544,9 +2728,9 @@
   form.addEventListener("submit", function(e){
     e.preventDefault();
     var v = input.value.replace(/\s+/g," ").trim();
-    if (!v) { input.focus(); return; }
-    var nm = myChatName() || "Fan";
-    chatPost({device: deviceId, name: nm, text: v}).then(function(d){
+    var hasImg = form.querySelector(".bbb-ott-img-file").files.length > 0;
+    if (!v && !hasImg) { input.focus(); return; }
+    bbbOttSendChat(form, v, function(d){
       myPostedIds.add(d.message.id); saveMyPosted();
       // The server assigns each device one unique cute name — show it in the name box.
       if (d.message && d.message.name) { nameInput.value = d.message.name; try { localStorage.setItem("bbb-chat-name", d.message.name); } catch (e) {} }
@@ -2554,7 +2738,7 @@
       renderOverlayMsgs();
       input.value = ""; input.focus();
       loadRealCounts();
-    }).catch(function(){});
+    });
   });
 
   /* ---------- Transparent chat overlay over the video (same chat) ---------- */
@@ -2633,6 +2817,7 @@
         var ptx = document.createElement("span");
         ptx.textContent = " " + (pinned.text || "");
         pd.appendChild(pt); pd.appendChild(pb); pd.appendChild(ptx);
+        if (bbbOttImgVisible(pinned)) pd.appendChild(bbbOttChatImgEl(pinned, "bbb-ott-ov-img"));
         pinnedEl.appendChild(pd);
         pinnedEl.hidden = false;
       } else {
@@ -2661,6 +2846,7 @@
       var tx = document.createElement("span");
       tx.textContent = " " + (th.top.text || "");
       div.appendChild(b); div.appendChild(tm); div.appendChild(tx);
+      if (bbbOttImgVisible(th.top)) div.appendChild(bbbOttChatImgEl(th.top, "bbb-ott-ov-img"));
       if (th.replies.length) {
         var rc = document.createElement("div");
         rc.className = "bbb-ott-ov-replies";
@@ -2683,9 +2869,9 @@
   if (ovForm) ovForm.addEventListener("submit", function(e){
     e.preventDefault();
     var v = ovInput.value.replace(/\s+/g," ").trim();
-    if (!v) { ovInput.focus(); return; }
-    var nm = myChatName() || "Fan";
-    chatPost({device: deviceId, name: nm, text: v}).then(function(d){
+    var hasImg = ovForm.querySelector(".bbb-ott-img-file").files.length > 0;
+    if (!v && !hasImg) { ovInput.focus(); return; }
+    bbbOttSendChat(ovForm, v, function(d){
       myPostedIds.add(d.message.id); saveMyPosted();
       if (d.message && d.message.name) { nameInput.value = d.message.name; try { localStorage.setItem("bbb-chat-name", d.message.name); } catch (e2) {} }
       renderChatMsg(d.message, true);
@@ -2693,7 +2879,7 @@
       renderFsChat();
       ovInput.value = ""; ovInput.focus();
       loadRealCounts();
-    }).catch(function(){});
+    });
   });
   /* Fullscreen chat (site-78): 💬 button opens the panel over the video,
      ✕ closes it. Posting works exactly like the below-video chat. */
@@ -2709,9 +2895,9 @@
   if (fsForm) fsForm.addEventListener("submit", function(e){
     e.preventDefault();
     var v = fsInput.value.replace(/\s+/g," ").trim();
-    if (!v) { fsInput.focus(); return; }
-    var nm = myChatName() || "Fan";
-    chatPost({device: deviceId, name: nm, text: v}).then(function(d){
+    var hasImg = fsForm.querySelector(".bbb-ott-img-file").files.length > 0;
+    if (!v && !hasImg) { fsInput.focus(); return; }
+    bbbOttSendChat(fsForm, v, function(d){
       myPostedIds.add(d.message.id); saveMyPosted();
       if (d.message && d.message.name) { nameInput.value = d.message.name; try { localStorage.setItem("bbb-chat-name", d.message.name); } catch (e2) {} }
       renderChatMsg(d.message, true);
@@ -2719,8 +2905,13 @@
       renderFsChat();
       fsInput.value = ""; fsInput.focus();
       loadRealCounts();
-    }).catch(function(){});
+    });
   });
+  /* Chat image buttons (site-97): one per form — fan chat, live overlay,
+     fullscreen panel. */
+  bbbOttWireChatImg(form);
+  bbbOttWireChatImg(ovForm);
+  bbbOttWireChatImg(fsForm);
   if (ovClose && ovBox) ovClose.addEventListener("click", function(){
     ovBox.classList.add("bbb-ott-chat-overlay--hidden");
     if (ovOpen) ovOpen.hidden = false;

@@ -64,34 +64,80 @@ function sbHeaders(env) {
 function sbBase(env) {
   return env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/";
 }
+// --- chat images (site-97): only URLs inside our own chat-images bucket
+// are ever stored or rendered. Anything else is dropped silently.
+function imgPrefix(env) {
+  return env.SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/public/chat-images/";
+}
+function validImg(env, u) {
+  if (typeof u !== "string") return null;
+  var s = u.trim();
+  if (s.indexOf(imgPrefix(env)) !== 0) return null;
+  if (s.length > 500 || s.indexOf("..") >= 0) return null;
+  return s;
+}
+function imgPath(env, url) {
+  return url.slice(imgPrefix(env).length);
+}
+function sbStorageDelete(env, url) {
+  try {
+    var p = imgPath(env, url).split("/").map(encodeURIComponent).join("/");
+    return fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/chat-images/" + p, { method: "DELETE", headers: sbHeaders(env), signal: timeoutSignal(8000) }).catch(function () {});
+  } catch (e) { return Promise.resolve(); }
+}
 async function sbReq(env, path, opts) {
   const res = await fetch(sbBase(env) + path, { ...(opts || {}), headers: { ...sbHeaders(env), ...((opts && opts.headers) || {}) }, signal: timeoutSignal(8000) });
   return res;
 }
-function normMsg(m) {
+function normMsg(env, m) {
   return {
     id: m.id, name: m.name, text: m.text, t: m.t, parent: m.parent || null,
     likes: Array.isArray(m.likes) ? m.likes : [],
     reacts: (m.reacts && typeof m.reacts === "object") ? m.reacts : {},
     photo: (typeof m.photo === "string" && m.photo.indexOf("http") === 0) ? m.photo : null,
+    image_url: validImg(env, m.image_url),
     pinned: !!m.pinned,
     author: (typeof m.author === "string") ? m.author : null
   };
 }
 async function loadMsgs(env) {
-  const res = await sbReq(env, "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author&order=t.desc&limit=" + MAX_MSG);
+  const res = await sbReq(env, "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&order=t.desc&limit=" + MAX_MSG);
   if (!res.ok) throw new Error("chat read failed: " + res.status);
   const rows = await res.json();
   // Pinned messages must show even when older than the latest 100 — fetch them too.
   let pinned = [];
   try {
-    const pr = await sbReq(env, "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author&pinned=eq.true&order=t.asc&limit=10");
+    const pr = await sbReq(env, "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&pinned=eq.true&order=t.asc&limit=10");
     if (pr.ok) pinned = await pr.json();
   } catch (e) {}
   const byId = {};
   (Array.isArray(rows) ? rows : []).concat(Array.isArray(pinned) ? pinned : []).forEach(function (m) { byId[m.id] = m; });
   const list = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.t - b.t; });
-  return list.map(normMsg);
+  return list.map(function (m) { return normMsg(env, m); });
+}
+// Delete the actual files of images older than the latest 50 top-level
+// chats, and clear their image_url — silently, no placeholder anywhere.
+// Best effort: never fails a post.
+async function pruneChatImages(env) {
+  try {
+    const res = await sbReq(env, "chat_messages?select=id,image_url,t,parent,pinned&order=t.desc&limit=" + MAX_MSG);
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length) return;
+    var byId = {};
+    rows.forEach(function (r) { byId[r.id] = r; });
+    var tops = rows.filter(function (r) { return !r.parent; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, 50);
+    var keep = {};
+    tops.forEach(function (r) { keep[r.id] = true; });
+    function topId(r) { var cur = r, g = 0; while (cur.parent && byId[cur.parent] && g++ < 10) cur = byId[cur.parent]; return cur.id; }
+    var stale = rows.filter(function (r) { return validImg(env, r.image_url) && !r.pinned && !keep[topId(r)]; });
+    if (!stale.length) return;
+    for (const r of stale) { try { await sbStorageDelete(env, r.image_url); } catch (e) {} }
+    var ids = stale.map(function (r) { return r.id; }).join(",");
+    try {
+      await sbReq(env, "chat_messages?id=in.(" + ids + ")", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_url: null }) });
+    } catch (e) {}
+  } catch (e) {}
 }
 // Keep only the latest MAX_MSG rows (best effort — never fails a post).
 async function trimMsgs(env) {
@@ -100,7 +146,19 @@ async function trimMsgs(env) {
     const range = res.headers.get("content-range") || "";
     const total = parseInt((range.split("/")[1] || "0"), 10) || 0;
     if (total > MAX_MSG) {
-      await sbReq(env, "chat_messages?order=t.asc&limit=" + (total - MAX_MSG), { method: "DELETE" });
+      var n = total - MAX_MSG;
+      // Delete the image files of the rows about to be trimmed, so no
+      // orphan files eat the 1 GB storage quota.
+      try {
+        const old = await sbReq(env, "chat_messages?select=id,image_url&order=t.asc&limit=" + n);
+        if (old.ok) {
+          const orows = await old.json();
+          for (const r of (Array.isArray(orows) ? orows : [])) {
+            if (validImg(env, r.image_url)) { try { await sbStorageDelete(env, r.image_url); } catch (e) {} }
+          }
+        }
+      } catch (e) {}
+      await sbReq(env, "chat_messages?order=t.asc&limit=" + n, { method: "DELETE" });
     }
   } catch (e) {}
 }
@@ -137,11 +195,11 @@ export async function onRequest(context) {
   if (body.action === "like" || body.action === "react") {
     let m;
     try {
-      const res = await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author");
+      const res = await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url");
       if (!res.ok) return json({ error: "chat read failed" }, 500);
       const rows = await res.json();
       if (!Array.isArray(rows) || !rows.length) return json({ error: "not found" }, 404);
-      m = normMsg(rows[0]);
+      m = normMsg(env, rows[0]);
     } catch (e) { return json({ error: "chat read failed" }, 500); }
     if (body.action === "like") {
       const i = m.likes.indexOf(device);
@@ -161,9 +219,28 @@ export async function onRequest(context) {
     if (!upd.ok) return json({ error: "chat save failed" }, 500);
     return json({ ok: true, message: m });
   }
+  // --- admin: delete one chat image (Admin device only, site-97) ---
+  if (body.action === "delimg") {
+    var adm = await getDeviceName(env, device);
+    if (adm !== "Admin") return json({ error: "not admin" }, 403);
+    let row;
+    try {
+      const res = await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,image_url");
+      if (!res.ok) return json({ error: "chat read failed" }, 500);
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return json({ error: "not found" }, 404);
+      row = rows[0];
+    } catch (e) { return json({ error: "chat read failed" }, 500); }
+    if (validImg(env, row.image_url)) { try { await sbStorageDelete(env, row.image_url); } catch (e) {} }
+    try {
+      await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(row.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_url: null }) });
+    } catch (e) { return json({ error: "chat save failed" }, 500); }
+    return json({ ok: true });
+  }
   // --- new message / reply ---
   const text = clean(body.text).slice(0, 200);
-  if (!text) return json({ error: "empty" }, 400);
+  var image_url = validImg(env, body.image_url);
+  if (!text && !image_url) return json({ error: "empty" }, 400);
   // Server-authoritative display name: the device's assigned cute name, or
   // "Admin" only for Samiya's registered device. The name the browser sends
   // is ignored, so nobody can take another user's name or pretend to be Admin.
@@ -199,6 +276,7 @@ export async function onRequest(context) {
   const msg = {
     id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     name: name, text: text, t: Date.now(), parent: parent || null, likes: [], reacts: {}, photo: photo,
+    image_url: image_url,
     pinned: false,
     author: (function(){ var gid = clean(body.googleId).slice(0, 64); return gid ? ("g_" + gid) : device; })()
   };
@@ -211,5 +289,6 @@ export async function onRequest(context) {
     await sbReq(env, "chat_rate", { method: "POST", headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ device: device, last_ms: Date.now() }) });
   } catch (e) {}
   await trimMsgs(env);
+  if (image_url) await pruneChatImages(env);
   return json({ ok: true, message: msg });
 }
