@@ -23,6 +23,7 @@ a{color:#ffcc00;text-decoration:none} h1{font-size:22px} .top{display:flex;justi
 <div class="ad"><script type="text/javascript">atOptions={'key':'cfc15cc6fb4dd4278572d183b4e169e4','format':'iframe','height':90,'width':728,'params':{}};</script><script type="text/javascript" src="https://bancadeltempoidea.org/22/cfc15cc6fb4dd4278572d183b4e169e4"></script></div>
 <h1>Episode 51 — Bigg Boss Bangla 2026 Ep - 51 | Nomination Shockwaves: Ronita Faces House Backlash | Saurav Ganguly</h1>
 <p class="note">Star Jalsha-র অফিসিয়াল YouTube ভিডিও — এখানেই দেখুন।</p>
+<p class="note">ভিউ: <b id="bbb-epviews">…</b></p>
 <div class="player"><iframe id="bb-player" src="https://www.youtube-nocookie.com/embed/yzxedo6gvs0?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&modestbranding=1&rel=0&iv_load_policy=3&enablejsapi=1" title="Bigg Boss Bangla 2026 Ep - 51 | Nomination Shockwaves: Ronita Faces House Backlash | Saurav Ganguly" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe><div class="bbb-lock"></div></div>
 <div class="controls"><button id="bb-mute" type="button">🔊 Unmute</button><button id="bb-play" type="button">⏸ Pause</button><button id="bb-back" type="button" class="bbb-alt">⏪ -10s</button><button id="bb-fwd" type="button" class="bbb-alt">+10s ⏩</button></div>
 <div class="ad"><script type="text/javascript">atOptions={'key':'a7bd3f7ad17b0aedbbf12d313ec2980d','format':'iframe','height':50,'width':320,'params':{}};</script><script type="text/javascript" src="https://bancadeltempoidea.org/22/a7bd3f7ad17b0aedbbf12d313ec2980d"></script></div>
@@ -43,5 +44,32 @@ document.getElementById('bb-fwd').addEventListener('click', function(){ if(bbPla
 </script>
 <script>
 (function(){try{var d=localStorage.getItem("bbb-poll-device");if(!d){d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("bbb-poll-device",d);}function t(x){fetch("/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:x,page:location.pathname,device:d})}).catch(function(){});}t("view");setInterval(function(){t("heartbeat");},30000);}catch(e){}})();
+</script>
+<script>
+/* Site-103: per-episode view count (Supabase episode_views) — counts once per browser session. */
+(function(){
+  try{
+    var m = location.pathname.match(/ep-(\d+)\.html$/);
+    if(!m) return;
+    var ep = parseInt(m[1], 10);
+    var el = document.getElementById("bbb-epviews");
+    var SB = "https://epozaiuizcfvbppjfoxp.supabase.co";
+    var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVwb3phaXVpemNmdmJwcGpmb3hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMDA2MjgsImV4cCI6MjExMDU3NjYyOH0.HV0yXVWcKCBb6_h5YUfq-1G94njV9p7U3fP8JucVklU";
+    var H = {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json"};
+    function fmt(n){ return n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/, "") + "K" : String(n); }
+    function show(n){ if(el) el.textContent = fmt(n); }
+    if(sessionStorage.getItem("bbb-epview-" + ep)){
+      fetch(SB + "/rest/v1/episode_views?ep=eq." + ep + "&select=views", {headers: H})
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if(d && d[0] != null) show(d[0].views); })
+        .catch(function(){});
+      return;
+    }
+    fetch(SB + "/rest/v1/rpc/bump_episode_view", {method: "POST", headers: H, body: JSON.stringify({p_ep: ep})})
+      .then(function(r){ return r.json(); })
+      .then(function(n){ if(typeof n === "number"){ try{ sessionStorage.setItem("bbb-epview-" + ep, "1"); }catch(e){} show(n); } })
+      .catch(function(){});
+  }catch(e){}
+})();
 </script>
 </body></html>
