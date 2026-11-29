@@ -8,6 +8,11 @@
 // A direct-Supabase RPC (cast_vote99) mirrors this for when Workers are down.
 const NAMES = ["Rajveer Dey","Srijla Guha","Tanushree Roy Das","Niranjan Mondal (Laughtersane)"];
 const VOTE99_TOTAL = 99;
+/* site-85: ONLY the admin (ruftufx2004@gmail.com) votes UNLIMITED — no daily
+   99 cap, and 1 click = 99 votes. Her device key starts with her Google id;
+   only that prefix is exempt. Everyone else keeps the 99/day rule. */
+const ADMIN_PREFIX = "g_12ffae63-641b-4254-8e49-d773aa383de7";
+function isAdmin(device) { return typeof device === "string" && device.indexOf(ADMIN_PREFIX) === 0; }
 
 function json(data, status) {
   return new Response(JSON.stringify(data), { status: status || 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -76,7 +81,7 @@ export async function onRequest(context) {
     const mine = await readMyVotes(env, device);
     data.voted = mine.voted;
     data.used = mine.used;
-    data.left = Math.max(0, VOTE99_TOTAL - mine.used);
+    data.left = isAdmin(device) ? 999999 : Math.max(0, VOTE99_TOTAL - mine.used);
     return json(data);
   }
   if (request.method === "POST") {
@@ -86,10 +91,11 @@ export async function onRequest(context) {
     const choice = String(body.choice || "");
     let count = parseInt(body.count, 10);
     if (!count || count < 1) count = 1;
-    if (count > VOTE99_TOTAL) count = VOTE99_TOTAL;
+    const unlimited = isAdmin(device);
+    if (!unlimited && count > VOTE99_TOTAL) count = VOTE99_TOTAL;
     if (!device || !NAMES.includes(choice)) return json({ error: "invalid vote" }, 400);
     const mine = await readMyVotes(env, device);
-    let give = Math.min(count, VOTE99_TOTAL - mine.used);
+    let give = unlimited ? count : Math.min(count, VOTE99_TOTAL - mine.used);
     if (give <= 0) {
       let data;
       try { data = await readCounts(env); } catch (e) { return json({ error: "poll read failed" }, 500); }
@@ -112,7 +118,7 @@ export async function onRequest(context) {
     let data;
     try { data = await readCounts(env); } catch (e) { return json({ error: "poll read failed" }, 500); }
     const mine2 = await readMyVotes(env, device);
-    data.voted = mine2.voted; data.used = mine2.used; data.left = Math.max(0, VOTE99_TOTAL - mine2.used);
+    data.voted = mine2.voted; data.used = mine2.used; data.left = unlimited ? 999999 : Math.max(0, VOTE99_TOTAL - mine2.used);
     return json(data);
   }
   return json({ error: "method not allowed" }, 405);

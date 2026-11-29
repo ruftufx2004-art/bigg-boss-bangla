@@ -2507,6 +2507,11 @@
   var vote99ShareBtn = $("#bbb-ott-vote99-share");
   if (vote99ShareBtn) vote99ShareBtn.addEventListener("click", function(){ vote99SharePoster(); });
   var VOTE99_TOTAL = 99;
+  /* site-85: ONLY the admin (ruftufx2004@gmail.com) votes UNLIMITED — no daily
+     99 cap, and 1 click = 99 votes. Only her Google id is exempt; everyone
+     else keeps the 99/day rule. */
+  var ADMIN_GOOGLE_ID = "12ffae63-641b-4254-8e49-d773aa383de7";
+  function isAdmin(){ return !!(googleUser && googleUser.id === ADMIN_GOOGLE_ID); }
   var VOTE99_RESULTS_LOCKED = true; /* site-60: hide the results bars from everyone. */
   var VOTE99 = [
     {key:"Rajveer Dey", short:"Rajveer", photo:"/contestants/rajveer.jpg"},
@@ -2701,12 +2706,15 @@
     if (msg) { e.textContent = msg; e.hidden = false; } else { e.hidden = true; }
   }
   function vote99Render(){
-    var left = VOTE99_TOTAL - vote99Used - vote99PendingTotal;
+    var left = isAdmin() ? Infinity : (VOTE99_TOTAL - vote99Used - vote99PendingTotal);
     if (left < 0) left = 0;
     var pendEl = $("#bbb-ott-vote99-pending");
     if (!googleUser) {
       if (vote99Left) vote99Left.textContent = "ভোট দিতে Google দিয়ে লগইন করো";
       if (pendEl) pendEl.hidden = true;
+    } else if (isAdmin()) {
+      if (vote99Left) vote99Left.textContent = "আনলিমিটেড ভোট — ১ ক্লিকে ৯৯ ভোট!";
+      if (pendEl) { pendEl.hidden = vote99PendingTotal <= 0 || vote99SubmitShowing; if (vote99PendingTotal > 0) pendEl.textContent = "⏳ " + vote99PendingTotal + " ভোট সাবমিটের অপেক্ষায়"; }
     } else if (left > 0) {
       if (vote99Left) vote99Left.textContent = "আজ " + left + " ভোট বাকি — ভোট দিতে থাকো!";
       if (pendEl) { pendEl.hidden = vote99PendingTotal <= 0 || vote99SubmitShowing; if (vote99PendingTotal > 0) pendEl.textContent = "⏳ " + vote99PendingTotal + " ভোট সাবমিটের অপেক্ষায়"; }
@@ -2715,7 +2723,7 @@
       if (pendEl) { pendEl.hidden = vote99PendingTotal <= 0 || vote99SubmitShowing; if (vote99PendingTotal > 0) pendEl.textContent = "⏳ " + vote99PendingTotal + " ভোট সাবমিটের অপেক্ষায়"; }
     }
     var vote99TimerLine = $("#bbb-ott-vote99-timerline");
-    if (vote99TimerLine) vote99TimerLine.hidden = !(googleUser && left <= 0) || vote99SubmitShowing;
+    if (vote99TimerLine) vote99TimerLine.hidden = !(googleUser && left <= 0 && !isAdmin()) || vote99SubmitShowing;
     if (vote99Thanks) vote99Thanks.hidden = vote99Used <= 0 || vote99SubmitShowing;
     var vote99ShareWrap = $("#bbb-ott-vote99-sharewrap");
     if (vote99ShareWrap) vote99ShareWrap.hidden = vote99Used <= 0 || vote99SubmitShowing;
@@ -2735,7 +2743,7 @@
         cell.className = "bbb-ott-vote99-cell";
         var wrap = document.createElement("span");
         wrap.className = "bbb-ott-vote99-picwrap";
-        var allSpent = googleUser && left <= 0;
+        var allSpent = googleUser && left <= 0 && !isAdmin();
         var img = document.createElement("img");
         img.className = "bbb-ott-vote99-pic" + (mine > 0 ? " bbb-ott-vote99-pic--voted" : "") + ((mine <= 0 && pend > 0) ? " bbb-ott-vote99-pic--pending" : "") + ((allSpent && mine <= 0) ? " bbb-ott-vote99-pic--bw" : "");
         img.src = p.photo; img.alt = p.short; img.loading = "lazy";
@@ -2845,14 +2853,15 @@
         .catch(function(){ vote99LoadMineLocal(); loadTotals(); });
     } catch (e) { vote99LoadMineLocal(); loadTotals(); }
   }
-  /* Tap = allocate one vote LOCALLY as pending (not sent yet). */
+  /* Tap = allocate votes LOCALLY as pending (not sent yet). Admin: 1 click = 99 votes. */
   function vote99Tap(key){
     if (!googleUser) { showLoginPop(); return; }
     if (vote99Submitting) return;
-    var left = VOTE99_TOTAL - vote99Used - vote99PendingTotal;
+    var left = isAdmin() ? Infinity : (VOTE99_TOTAL - vote99Used - vote99PendingTotal);
     if (left <= 0) return;
-    vote99Pending[key] = (vote99Pending[key] || 0) + 1;
-    vote99PendingTotal += 1;
+    var add = isAdmin() ? 99 : 1;
+    vote99Pending[key] = (vote99Pending[key] || 0) + add;
+    vote99PendingTotal += add;
     vote99Render();
   }
   /* Submit = send all pending votes, then show thanks + share. */
@@ -2947,7 +2956,7 @@
   }
   /* Build + show the submit page after a successful Submit. */
   function vote99ShowSubmit(){
-    var left = VOTE99_TOTAL - vote99Used;
+    var left = isAdmin() ? Infinity : (VOTE99_TOTAL - vote99Used);
     if (left < 0) left = 0;
     var voted = vote99VotedList();
     /* Breakdown line: "তুমি রাজবীরকে ৬০ ভোট আর শ্রীজলাকে ৩৯ ভোট দিয়েছো" */
