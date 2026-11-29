@@ -445,7 +445,8 @@
 }
 .bbb-ott-chat-form button:hover{background:#a855f7;}
 .bbb-ott-chat-form{flex-wrap:wrap;}
-.bbb-ott-chat-form input#bbb-ott-chat-name{flex:0 1 120px; min-width:90px; padding:11px 10px;}
+.bbb-ott-chat-form button.bbb-ott-chat-googlebtn{width:100%; padding:11px 14px; background:#fff; color:#111; box-shadow:none;}
+.bbb-ott-chat-form button.bbb-ott-chat-googlebtn:hover{background:#e9e9ef;}
 .bbb-ott-chat-empty{color:var(--bbb-muted); font-size:13px; text-align:center; padding:26px 10px;}
 .bbb-ott-msg-time{font-size:10px; color:#7c7d90; margin-left:6px; font-weight:400;}
 .bbb-ott-replies{margin:8px 0 0 39px; display:flex; flex-direction:column; gap:10px; border-left:2px solid rgba(255,255,255,.14); padding-left:12px;}
@@ -1028,8 +1029,8 @@
   <div class="bbb-ott-loginpop" id="bbb-ott-loginpop" hidden>
     <div class="bbb-ott-loginpop-card">
       <button type="button" class="bbb-ott-loginpop-close" id="bbb-ott-loginpop-close" title="Close">✕</button>
-      <div class="bbb-ott-loginpop-title">ভোট দিতে লগইন করো</div>
-      <div class="bbb-ott-loginpop-msg">ভোট দিতে হলে Google দিয়ে লগইন করতে হবে।</div>
+      <div class="bbb-ott-loginpop-title" id="bbb-ott-loginpop-title">ভোট দিতে লগইন করো</div>
+      <div class="bbb-ott-loginpop-msg" id="bbb-ott-loginpop-msg">ভোট দিতে হলে Google দিয়ে লগইন করতে হবে।</div>
       <button type="button" class="bbb-ott-vote99-googlebtn" id="bbb-ott-loginpop-google">G&nbsp; Sign in with Google</button>
       <div class="bbb-ott-loginpop-hint">একটাই ক্লিক, কোনো OTP লাগবে না।</div>
     </div>
@@ -1047,11 +1048,11 @@
       <div class="bbb-ott-chat-pinned" id="bbb-ott-chat-pinned" hidden></div>
       <div class="bbb-ott-chat-list" id="bbb-ott-chat-list" aria-live="polite"></div>
       <form class="bbb-ott-chat-form" id="bbb-ott-chat-form" autocomplete="off">
-        <input type="text" id="bbb-ott-chat-name" maxlength="20" placeholder="নাম" aria-label="Your name" readonly />
         <input type="text" id="bbb-ott-chat-input" maxlength="200" placeholder="আপনার মতামত লিখুন… Say something!" aria-label="Chat message" />
         <label class="bbb-ott-img-btn" title="ছবি যোগ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><input type="file" accept="image/*" class="bbb-ott-img-file" hidden /></label>
         <span class="bbb-ott-img-pick"><img alt="" /><button type="button" title="ছবি সরান">✕</button></span>
         <button type="submit">Send</button>
+        <button type="button" class="bbb-ott-chat-googlebtn" id="bbb-ott-chat-googlebtn" hidden>G&nbsp; Sign in with Google</button>
       </form>
     </aside>
 
@@ -1992,7 +1993,6 @@
   }
   var form  = $("#bbb-ott-chat-form");
   var input = $("#bbb-ott-chat-input");
-  var nameInput = $("#bbb-ott-chat-name");
   var CHAT_REACTS = ["👍","❤️","😂","😮","😢","😡"];
   // Individual profile avatar per user: a cute cat/dog picture, picked by name hash.
   // Same username always gets the same animal. Gradient + initial stays underneath as a fallback if the picture fails to load.
@@ -2008,15 +2008,12 @@
     return Math.floor(h / 24) + " দিন আগে";
   }
   function myChatName(){
-    var n = (nameInput.value || "").trim();
-    if (n) { try { localStorage.setItem("bbb-chat-name", n); } catch (e) {} return n; }
-    try { return localStorage.getItem("bbb-chat-name") || ""; } catch (e) { return ""; }
+    if (typeof googleUser !== "undefined" && googleUser) return googleUser.name || "";
+    return "";
   }
-  // Name box shows ONLY a server-assigned cute name (or Admin) — never a name the user typed.
-  // The pool mirrors functions/api/chat.js CUTE_NAMES; the server is the authority,
-  // this just keeps a stale user-typed name from showing in the box before the first post.
+  // Cute-name pool (kept for the server-side "myname" fallback only — the
+  // chat no longer assigns cute names for posting).
   var CHAT_CUTE_NAMES = ["Classy","Muse","Oggy","Bani","Mimi","Coco","Lulu","Piku","Tofu","Momo","Kiki","Bubu","Chiku","Golu","Pingu","Simba","Nala","Milo","Luna","Oreo","Biscuit","Choco","Snowy","Chintu","Mintu","Tuni","Piu","Riku","Sona","Mitu","Jolly","Happy","Lucky","Cookie","Brownie","Pebble","Nimbus","Zuzu","Poppy"];
-  try { var savedName = localStorage.getItem("bbb-chat-name"); if (savedName && (savedName === "Admin" || CHAT_CUTE_NAMES.indexOf(savedName) >= 0)) nameInput.value = savedName; else localStorage.removeItem("bbb-chat-name"); } catch (e) {}
   var myPostedIds = new Set();
   try { (JSON.parse(localStorage.getItem("bbb-chat-mine") || "[]")).forEach(function(id){ myPostedIds.add(id); }); } catch (e) {}
   function saveMyPosted(){ try { localStorage.setItem("bbb-chat-mine", JSON.stringify(Array.from(myPostedIds).slice(-100))); } catch (e) {} }
@@ -2316,6 +2313,9 @@
     var text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 200);
     var image_url = bbbOttValidChatImg(body.image_url) ? body.image_url : null;
     if (!text && !image_url) return Promise.reject(new Error("empty"));
+    /* Site-98: login-only comments — no Google login, no post (direct mode
+       runs when the Worker is down, so it enforces the same rule). */
+    if (typeof googleUser === "undefined" || !googleUser) return Promise.reject(new Error("login"));
     if (Date.now() - sbLastPostMs < 5000) return Promise.reject(new Error("too fast"));
     sbLastPostMs = Date.now();
     /* Google-logged-in users post under their Google profile (name + photo);
@@ -2349,8 +2349,10 @@
   }
   function chatPost(body){
     /* Google-logged-in users post under their Google profile — the Worker
-       (and the direct fallback) use googleName/googlePhoto for the message. */
-    if (typeof googleUser !== "undefined" && googleUser && body && body.text) {
+       (and the direct fallback) use googleName/googlePhoto for the message.
+       Attached for every post, not just text ones (image-only posts need
+       the identity too). */
+    if (typeof googleUser !== "undefined" && googleUser && body) {
       body.googleName = googleUser.name || "";
       body.googlePhoto = googleUser.avatar || "";
       body.googleId = googleUser.id || "";
@@ -2447,7 +2449,7 @@
     img.addEventListener("click", function(){ bbbOttViewChatImg(m.image_url); });
     wrap.appendChild(img);
     /* Admin only: a small × to delete a bad image (the Worker checks Admin). */
-    if (typeof myChatName === "function" && myChatName() === "Admin") {
+    if (typeof isAdmin === "function" && isAdmin()) {
       var del = document.createElement("button");
       del.type = "button";
       del.className = "bbb-ott-img-del";
@@ -2516,6 +2518,8 @@
   /* Send a chat message, uploading a picked image first when there is one.
      done(d) runs with the posted message, exactly like a text-only post. */
   function bbbOttSendChat(formEl, text, done){
+    /* Site-98: login-only comments — logged-out users get the login popup. */
+    if (typeof googleUser === "undefined" || !googleUser) { showLoginPop("chat"); return; }
     var fileInput = formEl ? formEl.querySelector(".bbb-ott-img-file") : null;
     var pick = formEl ? formEl.querySelector(".bbb-ott-img-pick") : null;
     var f = fileInput && fileInput.files && fileInput.files[0];
@@ -2589,6 +2593,7 @@
     replyBtn.type = "button";
     replyBtn.textContent = "↩ Reply";
     replyBtn.addEventListener("click", function(){
+      if (typeof googleUser === "undefined" || !googleUser) { showLoginPop("chat"); return; }
       var rf = body.querySelector(".bbb-ott-reply-form");
       rf.classList.toggle("is-on");
       if (rf.classList.contains("is-on")) rf.querySelector("input").focus();
@@ -2612,10 +2617,11 @@
       e.preventDefault();
       var v = ri.value.replace(/\s+/g," ").trim();
       if (!v) return;
+      /* Site-98: login-only comments. */
+      if (typeof googleUser === "undefined" || !googleUser) { showLoginPop("chat"); return; }
       var nm = myChatName() || "Fan";
       chatPost({device: deviceId, name: nm, text: v, parent: m.id}).then(function(d){
         myPostedIds.add(d.message.id); saveMyPosted();
-        if (d.message && d.message.name) { nameInput.value = d.message.name; try { localStorage.setItem("bbb-chat-name", d.message.name); } catch (e) {} }
         renderChatMsg(d.message, true); renderOverlayMsgs(); ri.value = ""; rf.classList.remove("is-on");
       }).catch(function(){});
     });
@@ -2750,8 +2756,6 @@
     if (!v && !hasImg) { input.focus(); return; }
     bbbOttSendChat(form, v, function(d){
       myPostedIds.add(d.message.id); saveMyPosted();
-      // The server assigns each device one unique cute name — show it in the name box.
-      if (d.message && d.message.name) { nameInput.value = d.message.name; try { localStorage.setItem("bbb-chat-name", d.message.name); } catch (e) {} }
       renderChatMsg(d.message, true);
       renderOverlayMsgs();
       input.value = ""; input.focus();
@@ -2891,7 +2895,6 @@
     if (!v && !hasImg) { ovInput.focus(); return; }
     bbbOttSendChat(ovForm, v, function(d){
       myPostedIds.add(d.message.id); saveMyPosted();
-      if (d.message && d.message.name) { nameInput.value = d.message.name; try { localStorage.setItem("bbb-chat-name", d.message.name); } catch (e2) {} }
       renderChatMsg(d.message, true);
       renderOverlayMsgs();
       renderFsChat();
@@ -2917,7 +2920,6 @@
     if (!v && !hasImg) { fsInput.focus(); return; }
     bbbOttSendChat(fsForm, v, function(d){
       myPostedIds.add(d.message.id); saveMyPosted();
-      if (d.message && d.message.name) { nameInput.value = d.message.name; try { localStorage.setItem("bbb-chat-name", d.message.name); } catch (e2) {} }
       renderChatMsg(d.message, true);
       renderOverlayMsgs();
       renderFsChat();
@@ -2981,8 +2983,22 @@
   var googleUser = null; /* {id, email, name, avatar, access_token} */
   function loadGoogleUser(){
     try { var s = localStorage.getItem(GOOGLE_USER_KEY); if (s) googleUser = JSON.parse(s); } catch (e) { googleUser = null; }
-    /* Always use the assigned random avatar (not a stored Google photo). */
-    if (googleUser && googleUser.id) { try { googleUser.avatar = chatAvatarImg("g_" + googleUser.id); } catch (e2) {} }
+    /* Site-98: avatar is the Google photo when we have one; otherwise the
+       site's assigned avatar. If the stored avatar is a site avatar and the
+       saved token still works, fetch the real Google photo — silent fail
+       keeps the site avatar until the next login. */
+    if (googleUser && googleUser.id && !googleUser.avatar) { try { googleUser.avatar = chatAvatarImg("g_" + googleUser.id); } catch (e2) {} }
+    if (googleUser && googleUser.id && googleUser.avatar && googleUser.avatar.indexOf("/avatars/") >= 0 && googleUser.access_token) {
+      try {
+        fetch(SB_URL + "/auth/v1/user", {headers: {"apikey": SB_ANON, "Authorization": "Bearer " + googleUser.access_token, "Accept": "application/json"}})
+          .then(function(r){ if (!r.ok) throw new Error("stale"); return r.json(); })
+          .then(function(u){
+            var md2 = (u && u.user_metadata) || {};
+            var ph = md2.avatar_url || md2.picture || md2.avatar || "";
+            if (ph && ph.indexOf("http") === 0) { googleUser.avatar = ph; saveGoogleUser(); renderAuth(); }
+          }).catch(function(){});
+      } catch (e3) {}
+    }
   }
   function saveGoogleUser(){
     try { if (googleUser) localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify(googleUser)); else localStorage.removeItem(GOOGLE_USER_KEY); } catch (e) {}
@@ -3034,10 +3050,10 @@
           id: u.id,
           email: u.email || "",
           name: md.full_name || md.name || u.email || "Google User",
-          /* Avatar is NOT the Google photo: each Google account gets one random
-             unique avatar from the site's set, keyed by the Google user id, so
-             the same person always keeps the same avatar. */
-          avatar: chatAvatarImg("g_" + u.id),
+          /* Site-98: avatar is the Google photo when the profile has one;
+             otherwise one assigned avatar from the site's set, keyed by the
+             Google user id, so the same person keeps the same fallback. */
+          avatar: md.avatar_url || md.picture || md.avatar || chatAvatarImg("g_" + u.id),
           access_token: token
         };
         saveGoogleUser();
@@ -3083,8 +3099,12 @@
       fetch(sbBase() + "vote_profiles", {method: "POST", headers: Object.assign({}, sbHeaders(), {"Content-Type": "application/json", "Prefer": "resolution=merge-duplicates"}), body: JSON.stringify(b)}).catch(function(){});
     } catch (e) {}
   }
-  /* Header profile button + menu (site-59): name from Gmail, avatar = assigned random one. */
+  /* Header profile button + menu (site-59): name from Gmail, avatar =
+     Google photo or the assigned site avatar. */
   function renderAuth(){
+    /* Site-98: the fan-chat Google button shows only while logged out. */
+    var cg = $("#bbb-ott-chat-googlebtn");
+    if (cg) cg.hidden = !!googleUser;
     var ic = $("#bbb-ott-profilebtn-ic"), im = $("#bbb-ott-profilebtn-img");
     var menu = $("#bbb-ott-profilemenu"), nm = $("#bbb-ott-profilemenu-name"), em = $("#bbb-ott-profilemenu-email");
     if (googleUser) {
@@ -3100,10 +3120,23 @@
   }
   /* Login popup helpers (site-59). */
   var loginPop = $("#bbb-ott-loginpop");
-  function showLoginPop(){ if (loginPop) loginPop.hidden = false; }
+  function showLoginPop(kind){
+    if (!loginPop) return;
+    var t = $("#bbb-ott-loginpop-title"), mg = $("#bbb-ott-loginpop-msg");
+    if (kind === "chat") {
+      if (t) t.textContent = "কমেন্ট করতে লগইন করো";
+      if (mg) mg.textContent = "কমেন্ট করতে হলে Google দিয়ে লগইন করতে হবে।";
+    } else {
+      if (t) t.textContent = "ভোট দিতে লগইন করো";
+      if (mg) mg.textContent = "ভোট দিতে হলে Google দিয়ে লগইন করতে হবে।";
+    }
+    loginPop.hidden = false;
+  }
   function hideLoginPop(){ if (loginPop) loginPop.hidden = true; }
   var loginPopGoogle = $("#bbb-ott-loginpop-google");
   if (loginPopGoogle) loginPopGoogle.addEventListener("click", googleSignIn);
+  var chatGoogleBtn = $("#bbb-ott-chat-googlebtn");
+  if (chatGoogleBtn) chatGoogleBtn.addEventListener("click", function(){ showLoginPop("chat"); });
   var loginPopClose = $("#bbb-ott-loginpop-close");
   if (loginPopClose) loginPopClose.addEventListener("click", hideLoginPop);
   if (loginPop) loginPop.addEventListener("click", function(e){ if (e.target === loginPop) hideLoginPop(); });
@@ -3126,20 +3159,8 @@
      use the per-device id (unchanged). */
   var deviceId = localStorage.getItem("bbb-poll-device");
   if (!deviceId) { deviceId = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,10); localStorage.setItem("bbb-poll-device", deviceId); }
-  // Cute default chat name: the server gives each device one unique cute name.
-  // Fetch the assigned name (if any) so the name box shows it; a brand-new
-  // device gets its name on its first post (lazy — saves KV writes).
-  try {
-    fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"myname", device: deviceId})}).then(function(r){ return r.json(); }).then(function(d){
-      if (d && d.name) { nameInput.value = d.name; try { localStorage.setItem("bbb-chat-name", d.name); } catch (e) {} }
-      else throw new Error("err");
-    }).catch(function(){
-      // Worker down — use the deterministic cute name for this device.
-      var n = sbDirectName();
-      nameInput.value = n;
-      try { localStorage.setItem("bbb-chat-name", n); } catch (e) {}
-    });
-  } catch (e) {}
+  /* Site-98: the name box is gone — no assigned cute name is fetched any
+     more; the name comes from the Google profile at post time. */
   /* ---------- Site stats tracking (Admin Panel) ---------- */
   (function(){
     function track(t){ try { fetch("/api/track", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:t, page:location.pathname, device:deviceId})}).catch(function(){}); } catch (e) {} }

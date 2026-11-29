@@ -237,10 +237,12 @@ export async function onRequest(context) {
     } catch (e) { return json({ error: "chat save failed" }, 500); }
     return json({ ok: true });
   }
-  // --- new message / reply ---
+  // --- new message / reply (site-98: login-only — only Google-logged-in
+  // users may post; likes/reactions stay anonymous, handled above) ---
   const text = clean(body.text).slice(0, 200);
   var image_url = validImg(env, body.image_url);
   if (!text && !image_url) return json({ error: "empty" }, 400);
+  if (!clean(body.googleId)) return json({ error: "login_required" }, 401);
   // Server-authoritative display name: the device's assigned cute name, or
   // "Admin" only for Samiya's registered device. The name the browser sends
   // is ignored, so nobody can take another user's name or pretend to be Admin.
