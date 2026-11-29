@@ -196,7 +196,7 @@
 .bbb-ott-img-pick img{width:28px; height:28px; border-radius:6px; object-fit:cover;}
 .bbb-ott-img-pick button{border:0; background:none; color:#fff; cursor:pointer; font-size:13px; padding:0 2px;}
 .bbb-ott-chat-form .bbb-ott-img-pick button, .bbb-ott-ov-form .bbb-ott-img-pick button, .bbb-ott-fs-chat-form .bbb-ott-img-pick button{border:0; background:none; box-shadow:none; color:#fff; cursor:pointer; font-size:13px; padding:0 2px;}
-.bbb-ott-img-view{position:fixed; inset:0; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; z-index:9999; cursor:zoom-out;}
+.bbb-ott-img-view{position:fixed; inset:0; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; z-index:9999; cursor:zoom-out; touch-action:none; overscroll-behavior:none;}
 .bbb-ott-img-view img{max-width:94vw; max-height:94vh; border-radius:10px;}
 .bbb-ott-chat-imgwrap{position:relative; display:inline-block;}
 .bbb-ott-img-del{position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.65); color:#fff; font-size:12px; line-height:1; cursor:pointer; padding:0;}
@@ -2408,6 +2408,10 @@
       bbbOttDropChatImg(chatRows[id], chatData[id]);
     });
   }
+  /* Tap a chat image to view it big. While it is open the page behind
+     must not scroll, and the phone's back button must close the photo
+     instead of leaving the app (site-97c) — so the open pushes one history
+     step, and going back closes the viewer. */
   function bbbOttViewChatImg(url){
     var old = document.querySelector(".bbb-ott-img-view");
     if (old) old.remove();
@@ -2416,7 +2420,20 @@
     var im = document.createElement("img");
     im.src = url; im.alt = "";
     ov.appendChild(im);
-    ov.addEventListener("click", function(){ ov.remove(); });
+    var prevOverflow = "";
+    try { prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden"; } catch (e) {}
+    var pushed = false;
+    function close(fromPop){
+      if (!ov.isConnected) return;
+      ov.remove();
+      try { document.body.style.overflow = prevOverflow; } catch (e) {}
+      window.removeEventListener("popstate", onPop);
+      if (!fromPop && pushed) { pushed = false; try { history.back(); } catch (e) {} }
+    }
+    function onPop(){ close(true); }
+    window.addEventListener("popstate", onPop);
+    try { history.pushState({bbbImg: 1}, ""); pushed = true; } catch (e) {}
+    ov.addEventListener("click", function(){ close(false); });
     document.querySelector(".bbb-ott-root").appendChild(ov);
   }
   function bbbOttChatImgEl(m, cls){
