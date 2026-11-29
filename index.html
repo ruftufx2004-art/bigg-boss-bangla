@@ -760,7 +760,7 @@
         <button type="button" class="bbb-ott-hero-btn bbb-ott-hero-btn--share" id="bbb-ott-hero-share" title="বন্ধুদের সাথে লাইভ শেয়ার করো">↗ Share</button>
         <button type="button" class="bbb-ott-hero-btn bbb-ott-hero-btn--app" id="bbb-ott-hero-appbtn" title="অ্যাপ ডাউনলোড করো">📲 অ্যাপ ডাউনলোড</button>
       </div>
-      <div class="bbb-ott-hero-meta">এখন দেখছে: <b id="bbb-ott-hero-viewers">—</b> &nbsp;•&nbsp; ফিনালে: ৬ ডিসেম্বর, রাত ৯:৩০</div>
+      <div class="bbb-ott-hero-meta">এখন দেখছে: <b id="bbb-ott-hero-viewers">—</b> &nbsp;•&nbsp; লাইভ ভিউ: <b id="bbb-ott-liveviews">…</b> &nbsp;•&nbsp; ফিনালে: ৬ ডিসেম্বর, রাত ৯:৩০</div>
       <div class="bbb-ott-hero-dots"><span class="bbb-ott-hero-slide-label" id="bbb-ott-hero-slide-label">Rajveer</span></div>
     </div>
     <!-- Profile (site-59): circular avatar top-right; name comes from Gmail,
@@ -2296,6 +2296,28 @@
           el.textContent = "ভিউ: " + fmt(n);
         });
       }).catch(function(){});
+  })();
+  /* Site-104: total live views (Supabase page_views, key "live") — counts
+     once per browser session, same as episode views. This is the total
+     number of times the live page was opened, NOT the now-watching count
+     (that one still comes from /api/stats and pauses when the Workers
+     free limit is exhausted). */
+  (function(){
+    var el = document.getElementById("bbb-ott-liveviews");
+    if (!el) return;
+    function show(n){ el.textContent = fmt(n); }
+    if (sessionStorage.getItem("bbb-liveview")) {
+      fetch(sbBase() + "page_views?page=eq.live&select=views", {headers: sbHeaders()})
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if (d && d[0] != null) show(d[0].views); })
+        .catch(function(){});
+      return;
+    }
+    var h = sbHeaders(); h["Content-Type"] = "application/json";
+    fetch(sbBase() + "rpc/bump_page_view", {method: "POST", headers: h, body: JSON.stringify({p_page: "live"})})
+      .then(function(r){ return r.json(); })
+      .then(function(n){ if (typeof n === "number") { try { sessionStorage.setItem("bbb-liveview", "1"); } catch (e) {} show(n); } })
+      .catch(function(){});
   })();
   function sbCuteName(device){
     var start = 0;
