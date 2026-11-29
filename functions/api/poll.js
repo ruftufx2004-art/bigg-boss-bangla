@@ -106,7 +106,7 @@ export async function onRequest(context) {
     try {
       const curMine = mine.voted[choice] || 0;
       const up = await sbReq(env, "vote99", { method: "POST", headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ device: device, choice: choice, cnt: curMine + give }) });
-      if (!up.ok) return json({ error: "vote save failed" }, 500);
+      if (!up.ok) { let t = ""; try { t = await up.text(); } catch (e) {} return json({ error: "vote save failed", debug_up_status: up.status, debug_up_body: (t || "").slice(0, 300) }, 500); }
       const cur = await sbReq(env, "poll_votes?name=eq." + encodeURIComponent(choice) + "&select=count");
       let curCount = 0;
       if (cur.ok) {
@@ -114,8 +114,8 @@ export async function onRequest(context) {
         if (Array.isArray(rows) && rows.length) curCount = parseInt(rows[0].count, 10) || 0;
       }
       const upd = await sbReq(env, "poll_votes?name=eq." + encodeURIComponent(choice), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count: curCount + give }) });
-      if (!upd.ok) return json({ error: "vote save failed" }, 500);
-    } catch (e) { return json({ error: "vote save failed" }, 500); }
+      if (!upd.ok) { let t2 = ""; try { t2 = await upd.text(); } catch (e) {} return json({ error: "vote save failed", debug_upd_status: upd.status, debug_upd_body: (t2 || "").slice(0, 300) }, 500); }
+    } catch (e) { return json({ error: "vote save failed", debug_catch: String(e && e.message || e).slice(0, 200) }, 500); }
     let data;
     try { data = await readCounts(env); } catch (e) { return json({ error: "poll read failed" }, 500); }
     const mine2 = await readMyVotes(env, device);
