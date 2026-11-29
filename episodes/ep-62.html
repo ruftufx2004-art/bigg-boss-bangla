@@ -49,7 +49,7 @@ document.getElementById('bb-fwd').addEventListener('click', function(){ if(bbPla
 /* Site-103: per-episode view count (Supabase episode_views) — counts once per browser session. */
 (function(){
   try{
-    var m = location.pathname.match(/ep-(\d+)\.html$/);
+    var m = location.pathname.match(/ep-(\d+)(?:\.html)?$/);
     if(!m) return;
     var ep = parseInt(m[1], 10);
     var el = document.getElementById("bbb-epviews");
