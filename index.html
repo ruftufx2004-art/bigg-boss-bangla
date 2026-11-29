@@ -2136,7 +2136,12 @@
     inner.appendChild(title);
     card.appendChild(inner);
     bbbOttChatResultsCounts(function(counts){
-      if (!counts || !card.isConnected) { if (card.parentNode) card.parentNode.removeChild(card); return; }
+      /* site-90 fix: do NOT check card.isConnected here. When the counts are
+         already cached this callback runs synchronously, before the caller
+         has appended the card — the old check threw the rows away and left
+         only the title pill (the bug Samiya screenshotted). Filling a
+         detached card is harmless; it shows once appended. */
+      if (!counts) { if (card.parentNode) card.parentNode.removeChild(card); return; }
       var order = VOTE99.slice().sort(function(a, b){ return (counts[b.key] || 0) - (counts[a.key] || 0); });
       var total = 0;
       order.forEach(function(c){ total += counts[c.key] || 0; });
