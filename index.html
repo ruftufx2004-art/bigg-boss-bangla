@@ -2825,7 +2825,9 @@
     var tm = document.createElement("span");
     tm.className = "bbb-ott-ov-time";
     tm.textContent = new Date(m.t || 0).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
-    div.appendChild(b); div.appendChild(tm);
+    div.appendChild(b);
+    if (bbbOttIsAdminMsg(m)) { var ab = document.createElement("span"); ab.className = "bbb-ott-badge-admin"; ab.textContent = "ADMIN"; div.appendChild(ab); }
+    div.appendChild(tm);
     var par = (m.parent && chatData[m.parent]) ? chatData[m.parent] : null;
     if (par) {
       var to = document.createElement("div");
