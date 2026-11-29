@@ -2507,10 +2507,6 @@
   var vote99ShareBtn = $("#bbb-ott-vote99-share");
   if (vote99ShareBtn) vote99ShareBtn.addEventListener("click", function(){ vote99SharePoster(); });
   var VOTE99_TOTAL = 99;
-  /* site-83: Etumia Ji (admin) votes UNLIMITED — no daily 99 cap. Only her
-     Google id is exempt; everyone else keeps the 99/day rule. */
-  var ETUMIA_GOOGLE_ID = "d89f45d5-ae07-48df-9210-9944f52cc177";
-  function isEtumia(){ return !!(googleUser && googleUser.id === ETUMIA_GOOGLE_ID); }
   var VOTE99_RESULTS_LOCKED = true; /* site-60: hide the results bars from everyone. */
   var VOTE99 = [
     {key:"Rajveer Dey", short:"Rajveer", photo:"/contestants/rajveer.jpg"},
@@ -2711,9 +2707,6 @@
     if (!googleUser) {
       if (vote99Left) vote99Left.textContent = "ভোট দিতে Google দিয়ে লগইন করো";
       if (pendEl) pendEl.hidden = true;
-    } else if (isEtumia()) {
-      if (vote99Left) vote99Left.textContent = "আনলিমিটেড ভোট — যত খুশি ভোট দাও!";
-      if (pendEl) { pendEl.hidden = vote99PendingTotal <= 0 || vote99SubmitShowing; if (vote99PendingTotal > 0) pendEl.textContent = "⏳ " + vote99PendingTotal + " ভোট সাবমিটের অপেক্ষায়"; }
     } else if (left > 0) {
       if (vote99Left) vote99Left.textContent = "আজ " + left + " ভোট বাকি — ভোট দিতে থাকো!";
       if (pendEl) { pendEl.hidden = vote99PendingTotal <= 0 || vote99SubmitShowing; if (vote99PendingTotal > 0) pendEl.textContent = "⏳ " + vote99PendingTotal + " ভোট সাবমিটের অপেক্ষায়"; }
@@ -2722,7 +2715,7 @@
       if (pendEl) { pendEl.hidden = vote99PendingTotal <= 0 || vote99SubmitShowing; if (vote99PendingTotal > 0) pendEl.textContent = "⏳ " + vote99PendingTotal + " ভোট সাবমিটের অপেক্ষায়"; }
     }
     var vote99TimerLine = $("#bbb-ott-vote99-timerline");
-    if (vote99TimerLine) vote99TimerLine.hidden = !(googleUser && left <= 0 && !isEtumia()) || vote99SubmitShowing;
+    if (vote99TimerLine) vote99TimerLine.hidden = !(googleUser && left <= 0) || vote99SubmitShowing;
     if (vote99Thanks) vote99Thanks.hidden = vote99Used <= 0 || vote99SubmitShowing;
     var vote99ShareWrap = $("#bbb-ott-vote99-sharewrap");
     if (vote99ShareWrap) vote99ShareWrap.hidden = vote99Used <= 0 || vote99SubmitShowing;
@@ -2742,7 +2735,7 @@
         cell.className = "bbb-ott-vote99-cell";
         var wrap = document.createElement("span");
         wrap.className = "bbb-ott-vote99-picwrap";
-        var allSpent = googleUser && left <= 0 && !isEtumia();
+        var allSpent = googleUser && left <= 0;
         var img = document.createElement("img");
         img.className = "bbb-ott-vote99-pic" + (mine > 0 ? " bbb-ott-vote99-pic--voted" : "") + ((mine <= 0 && pend > 0) ? " bbb-ott-vote99-pic--pending" : "") + ((allSpent && mine <= 0) ? " bbb-ott-vote99-pic--bw" : "");
         img.src = p.photo; img.alt = p.short; img.loading = "lazy";
@@ -2857,7 +2850,7 @@
     if (!googleUser) { showLoginPop(); return; }
     if (vote99Submitting) return;
     var left = VOTE99_TOTAL - vote99Used - vote99PendingTotal;
-    if (left <= 0 && !isEtumia()) return;
+    if (left <= 0) return;
     vote99Pending[key] = (vote99Pending[key] || 0) + 1;
     vote99PendingTotal += 1;
     vote99Render();
@@ -2954,7 +2947,7 @@
   }
   /* Build + show the submit page after a successful Submit. */
   function vote99ShowSubmit(){
-    var left = isEtumia() ? Infinity : (VOTE99_TOTAL - vote99Used);
+    var left = VOTE99_TOTAL - vote99Used;
     if (left < 0) left = 0;
     var voted = vote99VotedList();
     /* Breakdown line: "তুমি রাজবীরকে ৬০ ভোট আর শ্রীজলাকে ৩৯ ভোট দিয়েছো" */
