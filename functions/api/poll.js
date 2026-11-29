@@ -1,13 +1,13 @@
 // Cloudflare Pages Function: Hotstar-style 99-vote panel (site-47).
 // Env-var refresh 2026-11-29: redeploy to pick up corrected SUPABASE_SERVICE_KEY.
-// Each device gets 99 votes total, distributed among the 7 housemates
+// Each device gets 99 votes total, distributed among the 6 housemates
 // still in the house (site-93: Niranjan evicted, all 7 added).
 //   poll_votes (name, count) — shared totals (carried over from the old poll)
 //   vote99 (device, choice, cnt) — per-device votes, PK (device, choice)
 // Frontend contract: GET returns {counts, total, voted, used, left},
 // POST {device, choice, count} returns the same shape.
 // A direct-Supabase RPC (cast_vote99) mirrors this for when Workers are down.
-const NAMES = ["Rajveer Dey","Srijla Guha","Tanushree Roy Das","Jeetu Kamal","Durnibar Saha","Monami Ghosh","Sourav Das"];
+const NAMES = ["Rajveer Dey","Srijla Guha","Tanushree Roy Das","Durnibar Saha","Monami Ghosh","Sourav Das"];
 const VOTE99_TOTAL = 99;
 /* site-85: ONLY the admin (ruftufx2004@gmail.com) votes UNLIMITED — no daily
    99 cap, and 1 click = 99 votes. Her device key starts with her Google id;
