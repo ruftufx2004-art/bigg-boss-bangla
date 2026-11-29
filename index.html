@@ -2523,6 +2523,10 @@
   var vote99Used = 0;
   var vote99Pending = {};
   var vote99PendingTotal = 0;
+  /* site-85 fix: what was JUST submitted in this Submit (not vote99Mine, which
+     can be stale) — the thanks page shows exactly this, so it can never show
+     the wrong contestant. */
+  var vote99JustSubmitted = {};
   var vote99Counts = {};
   var vote99TotalAll = 0;
   var vote99Submitting = false;
@@ -2873,12 +2877,14 @@
     vote99Render();
     var keys = Object.keys(vote99Pending).filter(function(k){ return vote99Pending[k] > 0; });
     var failed = [];
+    var sent = {};
     var chain = Promise.resolve();
     keys.forEach(function(key){
       chain = chain.then(function(){
         var n = vote99Pending[key] || 0;
         if (n <= 0) return;
         return vote99Send(key, n).then(function(){
+          sent[key] = n;
           vote99Pending[key] = 0;
           vote99PendingTotal -= n;
         }).catch(function(){ failed.push(key); });
@@ -2886,6 +2892,7 @@
     });
     chain.then(function(){
       vote99Submitting = false;
+      vote99JustSubmitted = sent;
       if (failed.length) {
         vote99ShowErr("⚠ " + failed.join(", ") + "-এর ভোট পাঠানো যায়নি — পেন্ডিং আছে, আবার Submit চাপো।");
       }
@@ -2899,11 +2906,11 @@
     var body = JSON.stringify({device: voteKey(), choice: key, count: n});
     return fetch("/api/poll", {method:"POST", headers:{"Content-Type":"application/json"}, body: body})
       .then(function(r){ if (!r.ok) throw new Error("api"); return r.json(); })
-      .then(function(d){ if (d) vote99Apply(d); return d; })
+      .then(function(d){ if (d && d.error) throw new Error("api"); if (d) vote99Apply(d); return d; })
       .catch(function(){
         return fetch(sbBase() + "rpc/cast_vote99", {method:"POST", headers: Object.assign({}, sbHeaders(), {"Content-Type":"application/json"}), body: JSON.stringify({p_device: voteKey(), p_choice: key, p_n: n})})
           .then(function(r){ if (!r.ok) throw new Error("rpc"); return r.json(); })
-          .then(function(d){ if (d) vote99Apply(d); return d; });
+          .then(function(d){ if (d && d.error) throw new Error("rpc"); if (d) vote99Apply(d); return d; });
       });
   }
   /* ===== Site-64: Hotstar submit page + countdown timer + poster share ===== */
@@ -2958,11 +2965,13 @@
   function vote99ShowSubmit(){
     var left = isAdmin() ? Infinity : (VOTE99_TOTAL - vote99Used);
     if (left < 0) left = 0;
-    var voted = vote99VotedList();
+    /* Show exactly what was JUST submitted (vote99JustSubmitted), not
+       vote99Mine — so the thanks page can never name the wrong contestant. */
+    var voted = VOTE99.filter(function(p){ return (vote99JustSubmitted[p.key] || 0) > 0; });
     /* Breakdown line: "তুমি রাজবীরকে ৬০ ভোট আর শ্রীজলাকে ৩৯ ভোট দিয়েছো" */
     var br = $("#bbb-ott-vote99-submitbreak");
     if (br) {
-      var parts = voted.map(function(p){ return p.short + "কে <b>" + vote99Bn(vote99Mine[p.key]) + " ভোট</b>"; });
+      var parts = voted.map(function(p){ return p.short + "কে <b>" + vote99Bn(vote99JustSubmitted[p.key]) + " ভোট</b>"; });
       br.innerHTML = parts.length ? ("তুমি " + parts.join(" আর ") + " দিয়েছো") : "তোমার ভোট দেওয়া হয়েছে";
     }
     /* Voted photos with counts. */
@@ -2980,7 +2989,7 @@
         wrap.appendChild(im);
         var bd = document.createElement("span");
         bd.className = "bbb-ott-vote99-votedbadge";
-        bd.textContent = vote99Bn(vote99Mine[p.key]);
+        bd.textContent = vote99Bn(vote99JustSubmitted[p.key]);
         wrap.appendChild(bd);
         var nm = document.createElement("div");
         nm.className = "bbb-ott-vote99-votedname";
