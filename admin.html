@@ -97,6 +97,17 @@
     </div>
 
     <div class="card">
+      <h2>🔢 ভোটের সংখ্যা — নিজের মতো বসান</h2>
+      <p class="hint">প্রত্যেক প্রতিযোগীর ভোটের সংখ্যা এখানে বসাতে পারবেন। বর্তমান আসল সংখ্যাটা পাশে দেখাবে — নতুন সংখ্যা বসিয়ে সেভ করলে সাইটের ভোট প্যানেল আর ভিডিওর উপরের ওভারলেতে সেটাই দেখাবে।</p>
+      <div id="voteCounts" style="font-size:13px;line-height:1.7">—</div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="ghost" id="voteCountsRefresh" type="button" style="margin-top:0">🔄 সংখ্যা রিফ্রেশ করুন</button>
+        <button id="voteCountsSave" type="button" style="margin-top:0">💾 ভোটের সংখ্যা সেভ করুন</button>
+      </div>
+      <div id="voteCountsMsg" class="hint"></div>
+    </div>
+
+    <div class="card">
       <h2>👥 ভোটাররা — কে কাকে কত ভোট দিল</h2>
       <p class="hint">Google লগইন করে যারা ভোট দিয়েছে, তাদের নাম, ইমেইল আর প্রত্যেক প্রতিযোগীকে কত ভোট দিয়েছে — এখানে দেখাবে। (আগের ডিভাইস-ভিত্তিক ভোটাররা "Device (old)" হিসেবে দেখাবে।)</p>
       <button class="ghost" id="votersRefresh" type="button">🔄 ভোটার তালিকা রিফ্রেশ করুন</button>
@@ -239,6 +250,21 @@ function loadVoters(){
     })
     .catch(function(){ box.textContent="ভোটার তালিকা আনতে সমস্যা (Workers বন্ধ থাকলে পরে চেষ্টা করো)।"; });
 }
+function loadVoteCounts(){
+  var box=document.getElementById("voteCounts");
+  if(!box) return;
+  fetch("/api/poll",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+    var counts=d.counts||{};
+    var names=["Rajveer Dey","Srijla Guha","Tanushree Roy Das","Niranjan Mondal (Laughtersane)"];
+    var html="";
+    names.forEach(function(n){
+      var cur=parseInt(counts[n],10)||0;
+      html+='<label>'+escapeHtml(n)+' — এখন: <b>'+cur.toLocaleString("en-US")+'</b></label>';
+      html+='<input type="number" min="0" step="1" data-votename="'+escapeHtml(n)+'" value="'+cur+'">';
+    });
+    box.innerHTML=html;
+  }).catch(function(){ box.textContent="সংখ্যা আনতে সমস্যা।"; });
+}
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function isWebsiteLink(u){
   u=extractSrc(u);
@@ -288,7 +314,7 @@ function enterPanel(){
   document.getElementById("panel").style.display="block";
   loadConfig(); loadInstallStats(); setInterval(loadInstallStats, 10000);
   loadStats(); loadAdsterra(); setInterval(function(){ loadStats(); loadAdsterra(); }, 30000);
-  loadVoters();
+  loadVoters(); loadVoteCounts();
 }
 document.getElementById("loginBtn").addEventListener("click", function(){
   pw=document.getElementById("pw").value;
@@ -327,6 +353,22 @@ document.getElementById("saveBtn").addEventListener("click", function(){
 document.getElementById("statRefresh").addEventListener("click", function(e){ e.preventDefault(); loadInstallStats(); });
 document.getElementById("statsRefresh").addEventListener("click", function(e){ e.preventDefault(); loadStats(); loadAdsterra(); });
 document.getElementById("votersRefresh").addEventListener("click", function(e){ e.preventDefault(); loadVoters(); });
+document.getElementById("voteCountsRefresh").addEventListener("click", function(e){ e.preventDefault(); loadVoteCounts(); });
+document.getElementById("voteCountsSave").addEventListener("click", function(){
+  var inputs=document.querySelectorAll("#voteCounts input[data-votename]");
+  var setVotes={};
+  inputs.forEach(function(inp){
+    var n=parseInt(inp.value,10);
+    if(isNaN(n)||n<0) n=0;
+    setVotes[inp.getAttribute("data-votename")]=n;
+  });
+  var el=document.getElementById("voteCountsMsg");
+  el.textContent="সেভ হচ্ছে…";
+  fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw, setVotes:setVotes})})
+    .then(function(r){ if(!r.ok) throw new Error("err"); return r.json(); })
+    .then(function(){ el.textContent="✅ ভোটের সংখ্যা সেভ হয়েছে! সাইটে গিয়ে দেখুন।"; loadVoteCounts(); })
+    .catch(function(){ el.textContent="❌ সেভ হয়নি — পাসওয়ার্ড ঠিক আছে তো?"; });
+});
 document.getElementById("upBtn").addEventListener("click", function(){ var el=document.getElementById("frameTop"); el.value=Math.max(0,(parseInt(el.value||"0",10)||0)-40); loadFramePreview(); });
 document.getElementById("downBtn").addEventListener("click", function(){ var el=document.getElementById("frameTop"); el.value=(parseInt(el.value||"0",10)||0)+40; loadFramePreview(); });
 function setZoom(d){ var el=document.getElementById("frameZoom"); var v=(parseFloat(el.value||"1")||1)+d; v=Math.min(2,Math.max(0.5,Math.round(v*4)/4)); el.value=v; loadFramePreview(); }

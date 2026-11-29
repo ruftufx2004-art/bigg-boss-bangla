@@ -176,6 +176,23 @@ export async function onRequest(context) {
         });
       }
     }
+    if (body.setVotes && typeof body.setVotes === "object") {
+      // site-84: admin sets each contestant's vote total directly (Admin Panel
+      // voting section). Only the 4 known names, non-negative integers.
+      if (sbConfigured(env)) {
+        await kvTry("setVotes", async () => {
+          const base = env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/";
+          const NAMES = ["Rajveer Dey","Srijla Guha","Tanushree Roy Das","Niranjan Mondal (Laughtersane)"];
+          for (const name of NAMES) {
+            if (body.setVotes[name] === undefined) continue;
+            let n = parseInt(body.setVotes[name], 10);
+            if (isNaN(n) || n < 0) n = 0;
+            const r = await fetch(base + "poll_votes?name=eq." + encodeURIComponent(name), { method: "PATCH", headers: { ...sbHeaders(env), "Content-Type": "application/json" }, body: JSON.stringify({ count: n }), signal: timeoutSignal(8000) });
+            if (!r.ok) throw new Error("set votes " + name + " " + r.status);
+          }
+        });
+      }
+    }
     return json({ ...(await readConfig(kv, env)), saved: true, kvPending });
   }
   return json({ error: "method not allowed" }, 405);
