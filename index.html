@@ -3416,6 +3416,10 @@
       return r.json();
     }).then(vote99Apply).catch(function(){ vote99LoadDirect(); });
   }
+  /* Site-107: auto-refresh the vote panel every 60s so the counts never look
+     frozen on a long-open page. Skips while a submit is in flight. The page
+     is never reloaded and the video is never touched. */
+  setInterval(function(){ if (!vote99Submitting) vote99Load(); }, 60000);
   function vote99LoadDirect(){
     /* Totals come from poll_votes (public). My own votes are read from the DB
        via the read-only get_my_votes RPC (anon can execute it), so a
