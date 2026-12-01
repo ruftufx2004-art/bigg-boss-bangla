@@ -4245,6 +4245,7 @@
     bbbClearChat();
     loadChat();
     bbbRenderHiEps();
+    if (mode === "hindi") bbbLoadHiChatCount();
     if (!initial) loadRealCounts();
   }
   bbbSetMode(bbbMode, true);
