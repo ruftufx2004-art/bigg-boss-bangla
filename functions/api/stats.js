@@ -53,6 +53,8 @@ async function handleStats(env) {
   // PostgREST filter syntax, no content-range parsing). If the Supabase
   // read fails, the old KV count is used instead.
   let liveNow = 0;
+  let liveNowBn = null;
+  let liveNowHi = null;
   let liveSource = "kv";
   let liveStatus = "";
   // Today's unique visitors (Dhaka day): devices whose last heartbeat was
@@ -63,18 +65,20 @@ async function handleStats(env) {
   const dhakaMidnightUTC = Date.UTC(dhakaShifted.getUTCFullYear(), dhakaShifted.getUTCMonth(), dhakaShifted.getUTCDate()) - 6 * 3600 * 1000;
   if (sbConfigured(env)) {
     try {
-      const lr = await fetch(sbBase(env) + "live_visitors?select=device,last_seen&order=last_seen.desc&limit=1000", { headers: sbHeaders(env), signal: timeoutSignal(5000) });
+      const lr = await fetch(sbBase(env) + "live_visitors?select=device,last_seen,mode&order=last_seen.desc&limit=1000", { headers: sbHeaders(env), signal: timeoutSignal(5000) });
       liveStatus = "http " + lr.status;
       if (lr.ok) {
         const rows = await lr.json();
         const cutoff = Date.now() - 150000;
-        let n = 0;
+        let n = 0, nBn = 0, nHi = 0;
         for (const r of rows || []) {
           const t = Date.parse(r.last_seen);
-          if (!isNaN(t) && t >= cutoff) n++;
+          if (!isNaN(t) && t >= cutoff) { n++; if (r.mode === "hindi") nHi++; else nBn++; }
           if (!isNaN(t) && t >= dhakaMidnightUTC) todayVisitors++;
         }
         liveNow = n;
+        liveNowBn = nBn;
+        liveNowHi = nHi;
         liveSource = "supabase";
       }
     } catch (e) {
@@ -146,6 +150,8 @@ async function handleStats(env) {
     uniqueVisitors,
     todayVisitors,
     liveNow,
+    liveNowBn,
+    liveNowHi,
     liveSource,
     liveStatus,
     chatTotal,

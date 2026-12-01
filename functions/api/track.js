@@ -29,11 +29,13 @@ function sbBase(env) {
   return env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/";
 }
 /* Best-effort live presence: one row per device, refreshed on every
-   view/heartbeat. Never fails the tracking call if Supabase is down. */
-async function sbLive(env, device) {
+   view/heartbeat. Never fails the tracking call if Supabase is down.
+   Site-114: the row also carries the server mode (bangla/hindi) so the
+   now-watching count can be split per mode. */
+async function sbLive(env, device, mode) {
   if (!sbConfigured(env) || !device) return false;
   try {
-    const res = await fetch(sbBase(env) + "live_visitors", { method: "POST", headers: { ...sbHeaders(env), "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ device: device, last_seen: new Date().toISOString() }), signal: timeoutSignal(5000) });
+    const res = await fetch(sbBase(env) + "live_visitors", { method: "POST", headers: { ...sbHeaders(env), "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ device: device, last_seen: new Date().toISOString(), mode: mode === "hindi" ? "hindi" : "bangla" }), signal: timeoutSignal(5000) });
     return res.ok;
   } catch (e) { return false; }
 }
@@ -51,20 +53,21 @@ export async function onRequest(context) {
   try { body = await request.json(); } catch (e) { return json({ error: "bad json" }, 400); }
   const device = String(body.device || "").slice(0, 64);
   const page = String(body.page || "/").slice(0, 200);
+  const mode = String(body.mode || "bangla").slice(0, 16);
   if (body.type === "chat") {
     const total = await inc(kv, "chat:total", 1);
     return json({ ok: true, chatTotal: total });
   }
   if (body.type === "heartbeat") {
     if (device) {
-      const ok = await sbLive(env, device);
+      const ok = await sbLive(env, device, mode);
       if (!ok) await kv.put("live:" + device, "1", { expirationTtl: 120 });
     }
     return json({ ok: true });
   }
   // default: view — record live presence first (Supabase), so the count
   // works even when KV writes are exhausted for the day.
-  const liveOk = device ? await sbLive(env, device) : false;
+  const liveOk = device ? await sbLive(env, device, mode) : false;
   await inc(kv, "views:total", 1);
   if (page && page.startsWith("/")) await inc(kv, "views:page:" + page, 1);
   if (device) {

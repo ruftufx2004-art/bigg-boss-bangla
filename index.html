@@ -735,8 +735,10 @@
 .bbb-ott-root.bbb-ott-hindi .bbb-ott-servers,
 .bbb-ott-root.bbb-ott-hindi .bbb-ott-liveind,
 .bbb-ott-root.bbb-ott-hindi .bbb-ott-okviews,
-.bbb-ott-root.bbb-ott-hindi .bbb-ott-hero-live,
-.bbb-ott-root.bbb-ott-hindi #bbb-ott-hero-stats{display:none !important;}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-hero-live{display:none !important;}
+/* Site-114: the hero stats (now-watching + live views) DO show in Hindi
+   mode — the numbers are per-mode (liveNowHi / live_hi). The OK.ru view
+   line stays hidden: there is no Hindi live to count yet. */
 /* Hindi mode: glassmorphism — frosted cards, light borders, soft shadows */
 .bbb-ott-root.bbb-ott-hindi{--bbb-red:#f97316; --bbb-gold:#fdba74; --bbb-purple:#f97316; --bbb-line:rgba(255,255,255,.16);}
 .bbb-ott-root.bbb-ott-hindi .bbb-ott-hero,
@@ -2049,7 +2051,9 @@
   function loadRealCounts(){
     if (bbbMode === "hindi") bbbLoadHiChatCount();
     fetch("/api/stats").then(function(r){ return r.json(); }).then(function(d){
-      if (d.liveNow != null) { if (viewEl) viewEl.textContent = fmt(d.liveNow); if (heroViewEl) heroViewEl.textContent = fmt(d.liveNow) + " জন"; }
+      /* Site-114: now-watching is per-mode — Hindi shows liveNowHi. */
+      var now = bbbMode === "hindi" ? d.liveNowHi : d.liveNow;
+      if (now != null) { if (viewEl) viewEl.textContent = fmt(now); if (heroViewEl) heroViewEl.textContent = fmt(now) + " জন"; }
       if (d.chatTotal != null && bbbMode !== "hindi" && chatCountEl) chatCountEl.textContent = fmt(d.chatTotal);
     }).catch(function(){});
   }
@@ -2401,8 +2405,10 @@
   var sbLastPostMs = 0;
   function sbHeaders(){ return {"apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON, "Accept": "application/json"}; }
   function sbBase(){ return SB_URL.replace(/\/$/, "") + "/rest/v1/"; }
-  /* Site-103: per-episode view counts on the cards (Supabase episode_views). */
-  (function(){
+  /* Site-103: per-episode view counts on the cards (Supabase episode_views).
+     Site-114: shared fill — called at load for the Bangla cards and again
+     after the Hindi grid is built (its cards carry data-ep 1000+N). */
+  function bbbFillEpViews(){
     var els = document.querySelectorAll(".bbb-ott-epviews");
     if (!els.length) return;
     fetch(sbBase() + "episode_views?select=ep,views", {headers: sbHeaders()})
@@ -2415,7 +2421,8 @@
           el.textContent = "ভিউ: " + fmt(n);
         });
       }).catch(function(){});
-  })();
+  }
+  bbbFillEpViews();
   /* Site-104: total live views (Supabase page_views, key "live") — counts
      once per browser session, same as episode views. This is the total
      number of times the live page was opened, NOT the now-watching count
@@ -4189,6 +4196,13 @@
       var b = document.createElement("b");
       b.textContent = e[2];
       a.appendChild(b);
+      /* Site-114: per-episode view count, same as Bangla cards (namespaced
+         data-ep 1000+N so it maps to the Hindi episode_views rows). */
+      var vw = document.createElement("span");
+      vw.className = "bbb-ott-epviews";
+      vw.setAttribute("data-ep", String(1000 + e[0]));
+      vw.textContent = "ভিউ: …";
+      a.appendChild(vw);
       grid.appendChild(a);
       /* Same ad rhythm as the Bangla grid (one 320x50 after every ~7 cards). */
       if ((i + 1) % 7 === 0) {
@@ -4260,6 +4274,7 @@
     bbbClearChat();
     loadChat();
     bbbRenderHiEps();
+    bbbFillEpViews();
     if (mode === "hindi") bbbLoadHiChatCount();
     if (!initial) loadRealCounts();
     /* Site-113: count the visit in the new mode (once per session) and
