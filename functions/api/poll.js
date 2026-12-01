@@ -8,6 +8,17 @@
 // POST {device, choice, count} returns the same shape.
 // A direct-Supabase RPC (cast_vote99) mirrors this for when Workers are down.
 const NAMES = ["Rajveer Dey","Srijla Guha","Tanushree Roy Das","Durnibar Saha","Monami Ghosh","Sourav Das"];
+/* site-109: Hindi poll (Bigg Boss 20) — TOTALLY separate tables, never
+   mixed with the Bangla poll_votes/vote99. Same 99/day + admin rules. */
+const NAMES_HI = ["Qazi Touqeer","Kanika Mann","Gullu","Arishfa Khan","ScoutOP","Yung DSA","Uditi Singh","Mahhi Vij","Aamrapali Dubey"];
+const POLLS = {
+  bn: { names: NAMES, votes: "poll_votes", v99: "vote99" },
+  hi: { names: NAMES_HI, votes: "poll_votes_hi", v99: "vote99_hi" }
+};
+function pollCfg(url) {
+  try { return new URL(url).searchParams.get("mode") === "hi" ? POLLS.hi : POLLS.bn; }
+  catch (e) { return POLLS.bn; }
+}
 const VOTE99_TOTAL = 99;
 /* site-85: ONLY the admin (ruftufx2004@gmail.com) votes UNLIMITED — no daily
    99 cap, and 1 click = 99 votes. Her device key starts with her Google id;
@@ -36,13 +47,13 @@ async function sbReq(env, path, opts) {
   return res;
 }
 
-async function readCounts(env) {
-  const res = await sbReq(env, "poll_votes?select=name,count");
+async function readCounts(env, cfg) {
+  const res = await sbReq(env, cfg.votes + "?select=name,count");
   if (!res.ok) throw new Error("poll_votes read failed: " + res.status);
   const rows = await res.json();
   const counts = {};
   let total = 0;
-  for (const n of NAMES) counts[n] = 0;
+  for (const n of cfg.names) counts[n] = 0;
   for (const r of rows || []) {
     if (r && typeof r.name === "string" && Object.prototype.hasOwnProperty.call(counts, r.name)) {
       const v = parseInt(r.count, 10) || 0;
@@ -51,16 +62,16 @@ async function readCounts(env) {
   }
   return { counts, total };
 }
-async function readMyVotes(env, device) {
+async function readMyVotes(env, device, cfg) {
   const voted = {};
   let used = 0;
   if (!device) return { voted, used };
   try {
-    const res = await sbReq(env, "vote99?device=eq." + encodeURIComponent(device) + "&select=choice,cnt");
+    const res = await sbReq(env, cfg.v99 + "?device=eq." + encodeURIComponent(device) + "&select=choice,cnt");
     if (res.ok) {
       const rows = await res.json();
       for (const r of rows || []) {
-        if (r && typeof r.choice === "string" && NAMES.includes(r.choice)) {
+        if (r && typeof r.choice === "string" && cfg.names.includes(r.choice)) {
           const v = parseInt(r.cnt, 10) || 0;
           if (v > 0) { voted[r.choice] = v; used += v; }
         }
@@ -74,12 +85,13 @@ export async function onRequest(context) {
   const { request, env } = context;
   if (!env.POLL_KV) return json({ error: "KV not bound yet" }, 500);
   if (!sbConfigured(env)) return json({ error: "Supabase not configured" }, 500);
+  const cfg = pollCfg(request.url);
   if (request.method === "GET") {
     const url = new URL(request.url);
     const device = url.searchParams.get("device") || "";
     let data;
-    try { data = await readCounts(env); } catch (e) { return json({ error: "poll read failed" }, 500); }
-    const mine = await readMyVotes(env, device);
+    try { data = await readCounts(env, cfg); } catch (e) { return json({ error: "poll read failed" }, 500); }
+    const mine = await readMyVotes(env, device, cfg);
     data.voted = mine.voted;
     data.used = mine.used;
     data.left = isAdmin(device) ? 999999 : Math.max(0, VOTE99_TOTAL - mine.used);
@@ -94,31 +106,31 @@ export async function onRequest(context) {
     if (!count || count < 1) count = 1;
     const unlimited = isAdmin(device);
     if (!unlimited && count > VOTE99_TOTAL) count = VOTE99_TOTAL;
-    if (!device || !NAMES.includes(choice)) return json({ error: "invalid vote" }, 400);
-    const mine = await readMyVotes(env, device);
+    if (!device || !cfg.names.includes(choice)) return json({ error: "invalid vote" }, 400);
+    const mine = await readMyVotes(env, device, cfg);
     let give = unlimited ? count : Math.min(count, VOTE99_TOTAL - mine.used);
     if (give <= 0) {
       let data;
-      try { data = await readCounts(env); } catch (e) { return json({ error: "poll read failed" }, 500); }
+      try { data = await readCounts(env, cfg); } catch (e) { return json({ error: "poll read failed" }, 500); }
       data.voted = mine.voted; data.used = mine.used; data.left = 0;
       return json(data);
     }
     try {
       const curMine = mine.voted[choice] || 0;
-      const up = await sbReq(env, "vote99", { method: "POST", headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ device: device, choice: choice, cnt: curMine + give }) });
+      const up = await sbReq(env, cfg.v99, { method: "POST", headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ device: device, choice: choice, cnt: curMine + give }) });
       if (!up.ok) return json({ error: "vote save failed" }, 500);
-      const cur = await sbReq(env, "poll_votes?name=eq." + encodeURIComponent(choice) + "&select=count");
+      const cur = await sbReq(env, cfg.votes + "?name=eq." + encodeURIComponent(choice) + "&select=count");
       let curCount = 0;
       if (cur.ok) {
         const rows = await cur.json();
         if (Array.isArray(rows) && rows.length) curCount = parseInt(rows[0].count, 10) || 0;
       }
-      const upd = await sbReq(env, "poll_votes?name=eq." + encodeURIComponent(choice), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count: curCount + give }) });
+      const upd = await sbReq(env, cfg.votes + "?name=eq." + encodeURIComponent(choice), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count: curCount + give }) });
       if (!upd.ok) return json({ error: "vote save failed" }, 500);
     } catch (e) { return json({ error: "vote save failed" }, 500); }
     let data;
-    try { data = await readCounts(env); } catch (e) { return json({ error: "poll read failed" }, 500); }
-    const mine2 = await readMyVotes(env, device);
+    try { data = await readCounts(env, cfg); } catch (e) { return json({ error: "poll read failed" }, 500); }
+    const mine2 = await readMyVotes(env, device, cfg);
     data.voted = mine2.voted; data.used = mine2.used; data.left = unlimited ? 999999 : Math.max(0, VOTE99_TOTAL - mine2.used);
     return json(data);
   }

@@ -1,5 +1,6 @@
 // Cloudflare Pages Function: real shared Fan Chat for the homepage.
-// Messages live in Supabase (table chat_messages) — no KV daily write
+// Messages live in Supabase (table chat_messages, or chat_messages_hi
+// in Hindi mode — ?mode=hi) — no KV daily write
 // limit, so chat keeps working when the KV limit breaks.
 // Spam guard in chat_rate (one message per device per 5 seconds).
 // GET returns the latest messages (oldest first, newest last).
@@ -100,14 +101,14 @@ function normMsg(env, m) {
     author: (typeof m.author === "string") ? m.author : null
   };
 }
-async function loadMsgs(env) {
-  const res = await sbReq(env, "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&order=t.desc&limit=" + MAX_MSG);
+async function loadMsgs(env, table) {
+  const res = await sbReq(env, table + "?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&order=t.desc&limit=" + MAX_MSG);
   if (!res.ok) throw new Error("chat read failed: " + res.status);
   const rows = await res.json();
   // Pinned messages must show even when older than the latest 100 — fetch them too.
   let pinned = [];
   try {
-    const pr = await sbReq(env, "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&pinned=eq.true&order=t.asc&limit=10");
+    const pr = await sbReq(env, table + "?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&pinned=eq.true&order=t.asc&limit=10");
     if (pr.ok) pinned = await pr.json();
   } catch (e) {}
   const byId = {};
@@ -118,9 +119,9 @@ async function loadMsgs(env) {
 // Delete the actual files of images older than the latest 50 top-level
 // chats, and clear their image_url — silently, no placeholder anywhere.
 // Best effort: never fails a post.
-async function pruneChatImages(env) {
+async function pruneChatImages(env, table) {
   try {
-    const res = await sbReq(env, "chat_messages?select=id,image_url,t,parent,pinned&order=t.desc&limit=" + MAX_MSG);
+    const res = await sbReq(env, table + "?select=id,image_url,t,parent,pinned&order=t.desc&limit=" + MAX_MSG);
     if (!res.ok) return;
     const rows = await res.json();
     if (!Array.isArray(rows) || !rows.length) return;
@@ -135,14 +136,14 @@ async function pruneChatImages(env) {
     for (const r of stale) { try { await sbStorageDelete(env, r.image_url); } catch (e) {} }
     var ids = stale.map(function (r) { return r.id; }).join(",");
     try {
-      await sbReq(env, "chat_messages?id=in.(" + ids + ")", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_url: null }) });
+      await sbReq(env, table + "?id=in.(" + ids + ")", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_url: null }) });
     } catch (e) {}
   } catch (e) {}
 }
 // Keep only the latest MAX_MSG rows (best effort — never fails a post).
-async function trimMsgs(env) {
+async function trimMsgs(env, table) {
   try {
-    const res = await sbReq(env, "chat_messages?select=id&limit=1", { headers: { "Prefer": "count=exact" } });
+    const res = await sbReq(env, table + "?select=id&limit=1", { headers: { "Prefer": "count=exact" } });
     const range = res.headers.get("content-range") || "";
     const total = parseInt((range.split("/")[1] || "0"), 10) || 0;
     if (total > MAX_MSG) {
@@ -150,7 +151,7 @@ async function trimMsgs(env) {
       // Delete the image files of the rows about to be trimmed, so no
       // orphan files eat the 1 GB storage quota.
       try {
-        const old = await sbReq(env, "chat_messages?select=id,image_url&order=t.asc&limit=" + n);
+        const old = await sbReq(env, table + "?select=id,image_url&order=t.asc&limit=" + n);
         if (old.ok) {
           const orows = await old.json();
           for (const r of (Array.isArray(orows) ? orows : [])) {
@@ -158,16 +159,20 @@ async function trimMsgs(env) {
           }
         }
       } catch (e) {}
-      await sbReq(env, "chat_messages?order=t.asc&limit=" + n, { method: "DELETE" });
+      await sbReq(env, table + "?order=t.asc&limit=" + n, { method: "DELETE" });
     }
   } catch (e) {}
 }
 export async function onRequest(context) {
   const { request, env } = context;
   if (!sbConfigured(env)) return json({ error: "Supabase not configured" }, 500);
+  /* site-109: Hindi chat lives in chat_messages_hi (same shape + RLS),
+     totally separate from the Bangla chat_messages. */
+  var TABLE = "chat_messages";
+  try { if (new URL(request.url).searchParams.get("mode") === "hi") TABLE = "chat_messages_hi"; } catch (e) {}
   if (request.method === "GET") {
     let msgs;
-    try { msgs = await loadMsgs(env); } catch (e) { return json({ error: "chat read failed" }, 500); }
+    try { msgs = await loadMsgs(env, TABLE); } catch (e) { return json({ error: "chat read failed" }, 500); }
     return json({ ok: true, messages: msgs });
   }
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
@@ -195,7 +200,7 @@ export async function onRequest(context) {
   if (body.action === "like" || body.action === "react") {
     let m;
     try {
-      const res = await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url");
+      const res = await sbReq(env, TABLE + "?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url");
       if (!res.ok) return json({ error: "chat read failed" }, 500);
       const rows = await res.json();
       if (!Array.isArray(rows) || !rows.length) return json({ error: "not found" }, 404);
@@ -214,7 +219,7 @@ export async function onRequest(context) {
     }
     let upd;
     try {
-      upd = await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(m.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ likes: m.likes, reacts: m.reacts }) });
+      upd = await sbReq(env, TABLE + "?id=eq." + encodeURIComponent(m.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ likes: m.likes, reacts: m.reacts }) });
     } catch (e) { return json({ error: "chat save failed" }, 500); }
     if (!upd.ok) return json({ error: "chat save failed" }, 500);
     return json({ ok: true, message: m });
@@ -225,7 +230,7 @@ export async function onRequest(context) {
     if (adm !== "Admin") return json({ error: "not admin" }, 403);
     let row;
     try {
-      const res = await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,image_url");
+      const res = await sbReq(env, TABLE + "?id=eq." + encodeURIComponent(body.id) + "&select=id,image_url");
       if (!res.ok) return json({ error: "chat read failed" }, 500);
       const rows = await res.json();
       if (!Array.isArray(rows) || !rows.length) return json({ error: "not found" }, 404);
@@ -233,7 +238,7 @@ export async function onRequest(context) {
     } catch (e) { return json({ error: "chat read failed" }, 500); }
     if (validImg(env, row.image_url)) { try { await sbStorageDelete(env, row.image_url); } catch (e) {} }
     try {
-      await sbReq(env, "chat_messages?id=eq." + encodeURIComponent(row.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_url: null }) });
+      await sbReq(env, TABLE + "?id=eq." + encodeURIComponent(row.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image_url: null }) });
     } catch (e) { return json({ error: "chat save failed" }, 500); }
     return json({ ok: true });
   }
@@ -272,7 +277,7 @@ export async function onRequest(context) {
       }
     }
   } catch (e) {}
-  const msgs = await loadMsgs(env).catch(function () { return []; });
+  const msgs = await loadMsgs(env, TABLE).catch(function () { return []; });
   const parent = clean(body.parent || "");
   if (parent && !msgs.find(function (x) { return x.id === parent; })) return json({ error: "no parent" }, 400);
   const msg = {
@@ -284,13 +289,13 @@ export async function onRequest(context) {
   };
   let ins;
   try {
-    ins = await sbReq(env, "chat_messages", { method: "POST", headers: { "Content-Type": "application/json", "Prefer": "return=representation" }, body: JSON.stringify(msg) });
+    ins = await sbReq(env, TABLE, { method: "POST", headers: { "Content-Type": "application/json", "Prefer": "return=representation" }, body: JSON.stringify(msg) });
   } catch (e) { return json({ error: "chat save failed" }, 500); }
   if (!ins.ok) return json({ error: "chat save failed" }, 500);
   try {
     await sbReq(env, "chat_rate", { method: "POST", headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify({ device: device, last_ms: Date.now() }) });
   } catch (e) {}
-  await trimMsgs(env);
-  if (image_url) await pruneChatImages(env);
+  await trimMsgs(env, TABLE);
+  if (image_url) await pruneChatImages(env, TABLE);
   return json({ ok: true, message: msg });
 }

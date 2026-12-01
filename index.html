@@ -713,6 +713,52 @@
 }
 .bbb-ott-toast.is-show{opacity:1; transform:translate(-50%,0);}
 
+/* ---------- site-109: Bangla/Hindi server switcher + Hindi mode ---------- */
+.bbb-ott-serverswitch{display:flex; gap:6px; justify-content:center; margin:0 0 10px;}
+.bbb-ott-serverswitch-btn{font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); color:#e8e8ee; cursor:pointer;}
+.bbb-ott-serverswitch-btn.is-on-bn{background:#a855f7; border-color:#a855f7; color:#fff;}
+.bbb-ott-serverswitch-btn.is-on-hi{background:#f97316; border-color:#f97316; color:#fff;}
+/* Hindi live placeholder (no live source yet): frosted glass, 16:9 like the player */
+.bbb-ott-player-hi{position:relative; width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(249,115,22,.22), rgba(124,58,237,.18) 55%, rgba(0,0,0,.55)); border:1px solid rgba(255,255,255,.16); box-shadow:0 25px 70px rgba(0,0,0,.6), 0 0 60px rgba(249,115,22,.14); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);}
+.bbb-ott-player-hi-in{text-align:center; padding:16px;}
+.bbb-ott-player-hi-ic{width:64px; height:64px; margin:0 auto 10px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; background:rgba(249,115,22,.85); box-shadow:0 8px 26px rgba(249,115,22,.5);}
+.bbb-ott-player-hi-t{font-size:17px; font-weight:800; color:#fff;}
+.bbb-ott-player-hi-s{font-size:12px; color:rgba(255,255,255,.75); margin-top:4px; letter-spacing:.04em;}
+.bbb-ott-epgrid-hi,.bbb-ott-rowhead-hi{display:none;}
+/* Hindi mode: Bangla-only bits hide, Hindi bits show */
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-epgrid-bn,.bbb-ott-root.bbb-ott-hindi .bbb-ott-rowhead-bn{display:none;}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-epgrid-hi{display:grid;}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-rowhead-hi{display:flex;}
+.bbb-ott-root.bbb-ott-hindi #bbb-ott-player,
+.bbb-ott-root.bbb-ott-hindi #bbb-ott-controls,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-servers,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-liveind,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-okviews,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-hero-live,
+.bbb-ott-root.bbb-ott-hindi #bbb-ott-hero-stats{display:none !important;}
+/* Hindi mode: glassmorphism — frosted cards, light borders, soft shadows */
+.bbb-ott-root.bbb-ott-hindi{--bbb-red:#f97316; --bbb-gold:#fdba74; --bbb-purple:#f97316; --bbb-line:rgba(255,255,255,.16);}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-hero,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-vote99,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-chat,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-chat-overlay,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-epcard,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-loginpop-card,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-chat-results-in{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); box-shadow:0 10px 34px rgba(0,0,0,.4); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-chat-results-in{background:rgba(60,25,8,.85);}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-vote99-submit:not(:disabled),
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-vote99-share,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-vote99-sharebtn2,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-hero-btn--primary,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-hero-btn--share,
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-chat-tobottom{background:#f97316;}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-vote99-badge{background:#f97316;}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-vote99-pic--voted{border-color:#f97316; box-shadow:0 0 0 3px rgba(249,115,22,.30), 0 0 14px rgba(249,115,22,.35);}
+@media (max-width:600px){
+  .bbb-ott-root.bbb-ott-hindi .bbb-ott-epgrid-hi{grid-template-columns:repeat(2,1fr); gap:10px;}
+  .bbb-ott-root.bbb-ott-hindi .bbb-ott-player-hi{margin-left:-10px; margin-right:-10px; width:calc(100% + 20px); border-radius:0;}
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width:980px){
   .bbb-ott-theater{grid-template-columns:1fr;}
@@ -755,15 +801,15 @@
     <div class="bbb-ott-hero-shade"></div>
     <div class="bbb-ott-hero-in">
       <span class="bbb-ott-hero-live">● LIVE 24/7</span>
-      <h2>Bigg Boss Bangla<br>Season 3</h2>
-      <p>ঘরের ভেতরের লাইভ দেখো, ভোট দাও আর লাইভ চ্যাট করো — সব এক জায়গায়।</p>
+      <h2 id="bbb-ott-hero-title">Bigg Boss Bangla<br>Season 3</h2>
+      <p id="bbb-ott-hero-sub">ঘরের ভেতরের লাইভ দেখো, ভোট দাও আর লাইভ চ্যাট করো — সব এক জায়গায়।</p>
       <div class="bbb-ott-hero-btns">
         <a class="bbb-ott-hero-btn bbb-ott-hero-btn--primary" href="#bbb-ott-stage">▶ Watch Live</a>
         <a class="bbb-ott-hero-btn bbb-ott-hero-btn--ghost" href="#bbb-ott-vote99">Vote Now</a>
         <button type="button" class="bbb-ott-hero-btn bbb-ott-hero-btn--share" id="bbb-ott-hero-share" title="বন্ধুদের সাথে লাইভ শেয়ার করো">↗ Share</button>
         <button type="button" class="bbb-ott-hero-btn bbb-ott-hero-btn--app" id="bbb-ott-hero-appbtn" title="অ্যাপ ডাউনলোড করো">📲 অ্যাপ ডাউনলোড</button>
       </div>
-      <div class="bbb-ott-hero-meta">এখন দেখছে: <b id="bbb-ott-hero-viewers">—</b> &nbsp;•&nbsp; লাইভ ভিউ: <b id="bbb-ott-liveviews">…</b> &nbsp;•&nbsp; ফিনালে: ৬ ডিসেম্বর, রাত ৯:৩০</div>
+      <div class="bbb-ott-hero-meta"><span id="bbb-ott-hero-stats">এখন দেখছে: <b id="bbb-ott-hero-viewers">—</b> &nbsp;•&nbsp; লাইভ ভিউ: <b id="bbb-ott-liveviews">…</b> &nbsp;•&nbsp; </span><span id="bbb-ott-hero-finale">ফিনালে: ৬ ডিসেম্বর, রাত ৯:৩০</span></div>
       <div class="bbb-ott-hero-dots"><span class="bbb-ott-hero-slide-label" id="bbb-ott-hero-slide-label">Rajveer</span></div>
     </div>
     <!-- Profile (site-59): circular avatar top-right; name comes from Gmail,
@@ -796,6 +842,11 @@
   <!-- ===== Theater: Player + Chat ===== -->
   <section class="bbb-ott-theater">
     <div class="bbb-ott-playercol bbb-ott-stage" id="bbb-ott-stage">
+      <!-- site-109: Bangla / Hindi server switcher (small pills, above the player) -->
+      <div class="bbb-ott-serverswitch" id="bbb-ott-serverswitch">
+        <button type="button" class="bbb-ott-serverswitch-btn is-on-bn" id="bbb-ott-server-bn">Bangla Server</button>
+        <button type="button" class="bbb-ott-serverswitch-btn" id="bbb-ott-server-hi">Hindi Server</button>
+      </div>
       <div class="bbb-ott-player" id="bbb-ott-player">
         <span class="bbb-ott-nowtag" id="bbb-ott-nowtag">▶ Main Live HD</span>
 
@@ -868,6 +919,15 @@
           </form>
         </div>
 
+      </div>
+
+      <!-- site-109: Hindi live placeholder (no Hindi live source yet) -->
+      <div class="bbb-ott-player-hi" id="bbb-ott-player-hi" hidden>
+        <div class="bbb-ott-player-hi-in">
+          <div class="bbb-ott-player-hi-ic">▶</div>
+          <div class="bbb-ott-player-hi-t">হিন্দি লাইভ শীঘ্রই আসছে</div>
+          <div class="bbb-ott-player-hi-s">Bigg Boss Hindi • Season 20</div>
+        </div>
       </div>
 
       <!-- Live chat BELOW the video (site-56): moved off the video so it no
@@ -1076,8 +1136,8 @@
 
 
   <!-- ===== Episodes: Star Jalsha Official YouTube ===== -->
-  <div class="bbb-ott-rowhead"><h2>All Episodes — Star Jalsha Official</h2><span>Episode 1–93 • Click to watch</span></div>
-  <div class="bbb-ott-epgrid">
+  <div class="bbb-ott-rowhead bbb-ott-rowhead-bn"><h2>All Episodes — Star Jalsha Official</h2><span>Episode 1–93 • Click to watch</span></div>
+  <div class="bbb-ott-epgrid bbb-ott-epgrid-bn">
 <a class="bbb-ott-epcard" href="/episodes/ep-93.html"><img src="https://i.ytimg.com/vi/Xi6voNRkc9Y/hqdefault.jpg" alt="Bigg Boss Bangla 2026 Ep - 93"><span>Episode 93</span><b>Bigg Boss Bangla 2026 Ep - 93</b><span class="bbb-ott-epviews" data-ep="93">ভিউ: …</span></a>
 <a class="bbb-ott-epcard" href="/episodes/ep-92.html"><img src="https://i.ytimg.com/vi/3xVVMnVN6Js/hqdefault.jpg" alt="Bigg Boss Bangla 2026 Ep - 92"><span>Episode 92</span><b>Bigg Boss Bangla 2026 Ep - 92</b><span class="bbb-ott-epviews" data-ep="92">ভিউ: …</span></a>
 <a class="bbb-ott-epcard" href="/episodes/ep-91.html"><img src="https://i.ytimg.com/vi/d5GmP9Hbw7Y/hqdefault.jpg" alt="Bigg Boss Bangla 2026 Ep - 91"><span>Episode 91</span><b>Bigg Boss Bangla 2026 Ep - 91</b><span class="bbb-ott-epviews" data-ep="91">ভিউ: …</span></a>
@@ -1198,6 +1258,9 @@
 <div class="bbb-ott-epad"><script type="text/javascript">atOptions={'key':'a7bd3f7ad17b0aedbbf12d313ec2980d','format':'iframe','height':50,'width':320,'params':{}};</script><script type="text/javascript" src="https://bancadeltempoidea.org/22/a7bd3f7ad17b0aedbbf12d313ec2980d"></script></div>
 <a class="bbb-ott-epcard" href="/episodes/ep-1.html"><img src="https://i.ytimg.com/vi/Di2NOAsI8Wg/hqdefault.jpg" alt="Bigg Boss Bangla 2026 Ep - 1"><span>Episode 1</span><b>Bigg Boss Bangla 2026 Ep - 1</b><span class="bbb-ott-epviews" data-ep="1">ভিউ: …</span></a>
   </div>
+  <!-- site-109: Hindi episodes (Colors TV) — grid rendered from BBB_HI_EPS -->
+  <div class="bbb-ott-rowhead bbb-ott-rowhead-hi"><h2>All Episodes — Colors TV</h2><span>Episode 1–86 • Click to watch</span></div>
+  <div class="bbb-ott-epgrid bbb-ott-epgrid-hi" id="bbb-ott-epgrid-hi"></div>
   <!-- Ad: 728x90 below episodes grid -->
   <div class="bbb-ott-ad bbb-ott-ad-728">
 <script type="text/javascript">atOptions={'key':'cfc15cc6fb4dd4278572d183b4e169e4','format':'iframe','height':90,'width':728,'params':{}};</script>
@@ -1386,6 +1449,30 @@
   var frameCfg = { top: 0, height: 560, zoom: 1 };
   var cards    = $$(".bbb-ott-card");
   var toastT;
+  /* ---------- site-109: Bangla / Hindi server mode ----------
+     Default is Bangla; ?server=hindi in the URL wins, otherwise the saved
+     choice in localStorage. Hindi is purely additive — while the mode is
+     Bangla the video, vote, chat and ads behave exactly as before. */
+  var bbbMode = (function(){
+    try {
+      var p = new URLSearchParams(location.search);
+      if (p.get("server") === "hindi") return "hindi";
+      if (p.get("server") === "bangla") return "bangla";
+    } catch (e) {}
+    try { if (localStorage.getItem("bbb-server-mode") === "hindi") return "hindi"; } catch (e2) {}
+    return "bangla";
+  })();
+  var bbbLiveUrl = ""; /* last known Bangla live URL (page src / admin config) */
+  var bbbHeroApplyMode = null; /* assigned by the hero-slides block below */
+  /* Hindi episodes: [number, YouTube id, full title], newest first.
+     Source: Colors TV official playlist (hidden_files/hi-playlist.txt). */
+  var BBB_HI_EPS = [[86, "IccoBS_5f8o", "Bigg Boss 20 | Full Episode - 86 | Yung's Mother Consoles Scout After Love's Exit"], [85, "2nfgN6sfHxA", "Bigg Boss 20 | Full Episode - 85 | Love Breaks Down After Scout's Shocking Remarks"], [84, "a7et3zC-ywI", "Bigg Boss 20 | Full Episode - 84 | Salman Exposes Scout's Backbiting Against Luv"], [83, "6856qV2lMF0", "Bigg Boss 20 | Full Episode - 83 | Arishfa’s Arguments With Love and Qazi Escalate"], [82, "NmKmNXwpUMY", "Bigg Boss 20 | Full Episode - 82 | Uditi's Decision Changes the Captaincy Game"], [81, "C3DCmFQdY_U", "Bigg Boss 20 | Full Episode - 81 | Scout-Yung Equation Takes a Shocking Turn"], [80, "TU7pVGlWpQc", "Bigg Boss 20 | Full Episode - 80 | Qazi's Controversial Song Creates Chaos in BB20"], [79, "_aLCGedRSEw", "Bigg Boss 20 | Full Episode - 79 | Gullu Becomes the Highlight of the BB20 Show"], [78, "uKUzlxKUyB4", "Bigg Boss 20 | Full Episode - 78 | Salman Adds Fun With the Memory Eraser Task"], [77, "zTL5Ah8DX90", "Bigg Boss 20 | Full Episode - 77 | Salman Questions Gullu and Kanika's Stand"], [76, "d_4jcddanOM", "Bigg Boss 20 | Full Episode - 76 | Qazi Questions Kanika's Stand in the House"], [75, "E15YQK1cla4", "Bigg Boss 20 | Full Episode - 75 | Arishfa vs Love in the Immunity Battle"], [74, "ugAKCMiIRVg", "Bigg Boss 20 | Full Episode - 74 | Love Gill's Actions Ruin the Captaincy Task"], [73, "vcWkftKUPE8", "Bigg Boss 20 | Full Episode - 73 | Manish Blows Up at Qazi During Nominations"], [72, "QyFcAYRJDFI", "Bigg Boss 20 | Full Episode - 72 | Mahhi Loses Her Cool Over Love's Remarks About Her Daughter"], [71, "ldnzDg1MMqk", "Bigg Boss 20 | Full Episode - 71 | Salman Exposes Love’s Influence On Scout"], [70, "2WqniF9uEtg", "Bigg Boss 20 | Full Episode - 70 | Salman Pulls Up Scout For His Actions Against Yung"], [69, "Q-Q7p0-sPCo", "Bigg Boss 20 | Full Episode - 69 | Scout Breaks Down Emotionally in the House"], [68, "mmEPZFvDyAU", "Bigg Boss 20 | Full Episode - 68 | Scout Faces Consequences For Pushing Yung"], [67, "E6ENvs-LQ4Q", "Bigg Boss 20 | Full Episode - 67 | Love Feels Betrayed by Scout's Silence"], [66, "RQKSvkHqeIM", "Bigg Boss 20 | Full Ep - 66 | House Erupts After Arishfa Dumps Love's Breakfast Over Duty Dispute"], [65, "511BdVIUNKs", "Bigg Boss 20 | Full Episode - 65 | Manish Takes Offence at Qazi's Remark"], [64, "M-2j59rvmQY", "Bigg Boss 20 | Full Episode - 64 | Diwali Emotional Breakdown: Kanika & Mahi Miss Family"], [63, "OReIvaNUhFY", "Bigg Boss 20 | Full Episode - 63 | Gaurav's Jokes Leave Scout and Love Fuming"], [62, "f5NtsCCPkRI", "Bigg Boss 20 | Full Episode - 62 | Arishfa Takes Charge as the New Captain"], [61, "rodNNXcFddc", "Bigg Boss 20 | Full Episode - 61 | Love's Sacrifice Moves Scout to Tears"], [60, "D5VVBUZ8sPI", "Bigg Boss 20 | Full Episode - 60 | Scout Selects Love's Mother's Audio Note"], [59, "5trvi8I5V1U", "Bigg Boss 20 | Full Ep - 59 | Amrapali Expresses Disappointment Over Scout & Love's Growing Bond"], [58, "bmSKK0VYF7c", "Bigg Boss 20 | Full Episode - 58 | Kanika and Mahhi's Explosive House Clash"], [57, "JohOqQvoMM0", "Bigg Boss 20 | Full Episode - 57 | Elvish Yadav Entrance Triggers Loud Face-Off In House"], [56, "I_eBklxIoJc", "Bigg Boss 20 | Full Episode - 56 | Love Stands Firm As Amrapali Gets Called Out"], [55, "irnddyL-wfg", "Bigg Boss 20 | Full Episode - 55 | Scout and Yung's Friendship Hits a Rough Patch"], [54, "vgzfEYha7tU", "Bigg Boss 20 | Full Episode - 54 | Gullu Loses His Temper After Yung's Provocation"], [53, "1VXsyBz5a-I", "Bigg Boss 20 | Full Episode - 53 | Scout's Choices Leave Amrapali Disappointed"], [52, "2bq7D2cU894", "Bigg Boss 20 | Full Episode - 52 | Kanika and Arishfa's Fight Escalates in the House"], [51, "0son86vi8aU", "Bigg Boss 20 | Full Episode - 51 | Luv Questions Scout Over Their Relationship's Image"], [50, "x_zff7bMU-A", "Bigg Boss 20 | Full Episode - 50 | Scout, Love & Young’s Friendship Tested!"], [49, "2l6_DHU_QxY", "Bigg Boss 20 | Full Episode - 49 |Tensions Rise as Rohit Shetty Challenges Alliances & Group Tactics"], [48, "_HqeK-DmVD4", "Bigg Boss 20 | Full Ep 48 | Musical Chairs Sparks Betrayal & Chaos"], [47, "b9b8ptfsde0", "Bigg Boss 20 | Full Episode - 47 | Heated Altercation Erupts Over Captaincy Task Tactics"], [46, "9Uah_Vd5I5Q", "Bigg Boss 20 | Full Episode - 46 | Heated Confrontation Over Household Rules"], [45, "f3QSU8uGmi8", "Bigg Boss 20 | Full Episode - 45 | Massive Clash Erupts During Nominations as Tensions Boil Over"], [44, "OyJtXdZ9TeI", "Bigg Boss 20 | Full Episode - 44 | Housemates Clash Over Kitchen Duties and Coffee Ration"], [43, "ZG8CpXNRWi4", "Bigg Boss 20 | Full Episode - 43 | Massive Fallout Kanika and Arishfa Face Housemates' Wrath"], [42, "6LNV7eJwans", "Bigg Boss 20 | Full Episode - 42 | Pehle Expose, Phir Explode"], [41, "kORzocmb6Nc", "Bigg Boss 20 | Full Episode - 41 | Arishfa Rebel Mode Activated After Majority Takes Her Life"], [40, "hsPDzy6lsDE", "Bigg Boss 20 | Full Episode - 40 | One Vote Changes Everything!"], [39, "TT21WDxP8pY", "Bigg Boss 20 | Full Episode - 39 | Nakul Evicted After Violent Physical Confrontation With Gullu!"], [38, "uJpnvr4pUJc", "Bigg Boss 20 | Full Episode - 38 | Captain Asif Directly Nominates Mahi In Explosive Start"], [37, "aQ6z1Md5sa0", "Bigg Boss 20 | Full Episode - 37 | Arishfa Khan and Kanika Mann’s Explosive Fight"], [36, "znpfgNPySMA", "Bigg Boss 20 | Full Episode - 36 |  Salman Khan Confronts Scout & Yung Over Insulting Remarks"], [35, "NYygeo5ktWM", "Bigg Boss 20 | Full Episode - 35 | Gullu Exposes Arishfa, Amrapali & Yung in Explosive Face-Off!"], [34, "yii8EJPyvU0", "Bigg Boss 20 | Full Episode - 34 | Kanika & Love's Explosive Face-Off"], [33, "O4wvzdWRuqo", "Bigg Boss 20 | Full Episode - 33 | Love Wipes Out Food Supplies Leaves Entire House Starving"], [32, "f6AMWN7qGbI", "Bigg Boss 20 | Full Episode - 32 | Did Qazi Just Spit On Scout OP?"], [31, "ULr5tGD5Sro", "Bigg Boss 20 | Full Episode - 31 |  Uditi Sends Mary Kom Directly To Nominations!"], [30, "1hCG7Vx7LUw", "Bigg Boss 20 | Full Episode - 30 | Uditi confronts Mahhi Vij Over Hygiene!"], [29, "MB5XvQwys2A", "Bigg Boss 20 | Full Episode - 29 | Mika Singh Celebrates 16 Years of Bigg Boss"], [28, "lGIco3nQhiE", "Bigg Boss 20 | Full Episode - 28 | Salman Khan Calls Out Inactive Housemates"], [27, "w0-h_1QyWWc", "Bigg Boss 20 | Full Episode - 27 | Riti ELIMINATED After Losing Final Life!"], [26, "Jf-I2BS2H7I", "Bigg Boss 20 | Full Episode - 26 | Mary Kom vs Mahhi Vij - Kitchen Clash Erupts"], [25, "-2MXnaR8byo", "Bigg Boss 20 | Full Episode - 25 | Qazi Faces House Backlash"], [24, "PKR6wHrv5co", "Bigg Boss 20 | Full Episode - 24 | Qazi Gives 200 Percent Effort in High-Stakes Ration Battle"], [23, "cnmEogYICqw", "Bigg Boss 20 | Full Episode - 23 | Captain Gullu Gains Game-Changing Jeevandan Power!"], [22, "1V55bJqtqnY", "Bigg Boss 20 | Full Episode - 22 |  Salman Khan Warns Housemates About Body Shaming"], [21, "cLZVhM3Fk2I", "Bigg Boss 20 | Full Episode - 21 | Rhiti Faces Heat From Salman Khan Over Behaviour"], [20, "Z-oaUt4rec4", "Bigg Boss 20 | Full Episode - 20 | Asif Rejected as Captaincy Task Triggers House Chaos"], [19, "mCScXHtyIB0", "Bigg Boss 20 | Full Episode - 19 | Rhiti & Qazi Clash In Heated Captaincy Task!"], [18, "TWYK11j6Dtk", "Bigg Boss 20 | Full Episode - 18 | Mary Kom Shares Her Heartbreaking Past & Sacrifices"], [17, "NQ9H72niqNY", "Bigg Boss 20 | Full Episode - 17 |  Yung and Aman's Explosive Face-Off Sparks House Chaos!"], [16, "pMFtAb0UVnc", "Bigg Boss 20 | Full Episode - 16 | Yung Takes On Aman In A Heated Argument"], [15, "suIlm4JfFFI", "Bigg Boss 20 | Full Episode - 15 |  Salman Falls Sick On Set! Teaches Qazi A Lesson!"], [14, "-bJnoFPFn-E", "Bigg Boss 20 | Full Episode - 14 | Salman's BOLD ACT! Puts An End To BODY SHAMERS"], [13, "PO4AOoTdMiU", "Bigg Boss 20 | Full Episode - 13 | High Voltage Drama: Mary Kom Vs Mahhi Vij"], [12, "IsCCfW7gEiM", "Bigg Boss 20 | Full Episode - 12 | CAPTAINCY CHAOS! Gullu Steals Scout’s Life"], [11, "yhCO8aKcQbw", "Bigg Boss 20 | Full Episode - 11 | Young DSA Disqualified in Captaincy Battle"], [10, "IFfgRobxQ5I", "Bigg Boss 20 | Full Episode - 10 | Amrapali vs Mahhi Kitchen Argument Divides Housemates"], [9, "boiQ0VgWa1c", "Bigg Boss 20 | Full Episode - 9 | Uditi and Aasif's Fiery Clash Erupts Over Hidden Secrets!"], [8, "O7CZBFcbxpk", "Bigg Boss 20 | Full Episode - 8 | Salman Khan's REALITY CHECK For Kanika Mann"], [7, "-k7P6k8SNlo", "Bigg Boss 20 | Full Episode - 7 | Salman Khan Praises Qazi Touqeer as viral Song Breaks Social Media"], [6, "BFge6ec5Q0s", "Bigg Boss 20 | Full Episode - 6 | Yung vs Kanika Mann: Explosive Clash Over Kitchen Duties!"], [5, "nCb2P8T1DuU", "Bigg Boss 20 | Full Episode - 5 | Rewind! 20 Years of Bigg Boss"], [4, "gU9Jk3tbmYw", "Bigg Boss 20 | Full Episode - 4 | All Eyes on 'Pehla Kaptaan'"], [3, "S82VUg0t_kM", "Bigg Boss 20 | Full Episode - 3 | Sanchalan Gone Wrong?"], [2, "HaOMzu06T10", "Bigg Boss 20 | Full Episode - 2 | Kanika’s Boon, Housemates’ Bane!"], [1, "ZFLudjV76yQ", "Bigg Boss 20 | BB Grand Premiere: Vardaan ya Toofan?"]];
+  /* Mode-aware backends: Hindi vote/chat live in separate tables/RPCs. */
+  function bbbChatTable(){ return bbbMode === "hindi" ? "chat_messages_hi" : "chat_messages"; }
+  function bbbVoteTable(){ return bbbMode === "hindi" ? "poll_votes_hi" : "poll_votes"; }
+  function bbbVote99Rpc(){ return bbbMode === "hindi" ? "cast_vote99_hi" : "cast_vote99"; }
+  function bbbMyVotesRpc(){ return bbbMode === "hindi" ? "get_my_votes_hi" : "get_my_votes"; }
+
 
   function toast(msg){
     toastEl.textContent = msg;
@@ -1491,7 +1578,9 @@
      has no src, applyConfig() loads the Admin Panel link. */
   (function init(){
     var direct = frame.getAttribute("src");
-    if (isValid(direct)) load(direct, "Main Live HD");
+    if (isValid(direct)) bbbLiveUrl = direct.trim();
+    /* Hindi mode: do not start the Bangla live — the placeholder shows instead. */
+    if (isValid(direct) && bbbMode === "bangla") load(direct, "Main Live HD");
   })();
 
   function setActive(btn){
@@ -1827,7 +1916,7 @@
   /* UTM-tagged share links (site-65): every share carries a source tag so
      Clarity can show which share brought the views. */
   function bbbUtmUrl(source){
-    return "https://bigg-boss-bangla.pages.dev/?utm_source=" + encodeURIComponent(source) + "&utm_medium=share&utm_campaign=vote";
+    return "https://bigg-boss-bangla.pages.dev/?utm_source=" + encodeURIComponent(source) + "&utm_medium=share&utm_campaign=vote" + (bbbMode === "hindi" ? "&server=hindi" : "");
   }
   function bbbCopyFallback(text, done){
     try {
@@ -1840,7 +1929,8 @@
   }
   function bbbPlatformShare(platform, btn){
     var url = bbbUtmUrl(platform);
-    var text = "আমি Bigg Boss Bangla-তে ভোট দিলাম! তুমিও তোমার প্রিয় প্রতিযোগীকে ভোট দাও: " + url;
+    var bbName = bbbMode === "hindi" ? "Bigg Boss Hindi" : "Bigg Boss Bangla";
+    var text = "আমি " + bbName + "-তে ভোট দিলাম! তুমিও তোমার প্রিয় প্রতিযোগীকে ভোট দাও: " + url;
     if (platform === "copylink") {
       var done = function(){ if (btn) { var t = btn.textContent; btn.textContent = "✓ কপি হয়েছে!"; setTimeout(function(){ btn.textContent = t; }, 2000); } };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1851,7 +1941,7 @@
     var shareUrl = "";
     if (platform === "whatsapp") shareUrl = "https://wa.me/?text=" + encodeURIComponent(text);
     else if (platform === "facebook") shareUrl = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
-    else if (platform === "telegram") shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("আমি Bigg Boss Bangla-তে ভোট দিলাম! তুমিও তোমার প্রিয় প্রতিযোগীকে ভোট দাও!");
+    else if (platform === "telegram") shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("আমি " + bbName + "-তে ভোট দিলাম! তুমিও তোমার প্রিয় প্রতিযোগীকে ভোট দাও!");
     if (shareUrl) window.open(shareUrl, "_blank");
   }
   /* Wire every platform share button (submit view + share view). */
@@ -1860,9 +1950,9 @@
   });
   function bbbDoShare(){
     var bbbShareUrl = bbbUtmUrl("hero");
-    var bbbShareText = "Bigg Boss Bangla Season 3 — Live 24/7 দেখো! ভোট দাও, লাইভ চ্যাট করো: " + bbbShareUrl;
+    var bbbShareText = bbbMode === "hindi" ? ("Bigg Boss Hindi Season 20 — ভোট দাও, এপিসোড দেখো, লাইভ চ্যাট করো: " + bbbShareUrl) : ("Bigg Boss Bangla Season 3 — Live 24/7 দেখো! ভোট দাও, লাইভ চ্যাট করো: " + bbbShareUrl);
     if (navigator.share) {
-      navigator.share({title: "Bigg Boss Bangla — Live 24/7", text: bbbShareText, url: bbbShareUrl}).catch(function(){});
+      navigator.share({title: bbbMode === "hindi" ? "Bigg Boss Hindi" : "Bigg Boss Bangla — Live 24/7", text: bbbShareText, url: bbbShareUrl}).catch(function(){});
     } else {
       window.open("https://wa.me/?text=" + encodeURIComponent(bbbShareText), "_blank");
     }
@@ -1874,6 +1964,8 @@
     var bg = $("#bbb-ott-hero-bg");
     var label = $("#bbb-ott-hero-slide-label");
     if (!bg) return;
+    var slidesHi = BBB_HI_EPS.slice(0, 10).map(function(e){ return {label: "Episode " + e[0], img: "https://i.ytimg.com/vi/" + e[1] + "/hqdefault.jpg"}; });
+    function curSlides(){ return bbbMode === "hindi" ? slidesHi : slides; }
     var slides = [
       {label:"Rajveer", img:"/contestants/rajveer.jpg"},
       {label:"Srijla", img:"/contestants/srijla.jpg"},
@@ -1895,13 +1987,14 @@
       idx = i;
       bg.style.opacity = 0;
       setTimeout(function(){
-        bg.style.backgroundImage = "url('" + slides[idx].img + "')";
+        bg.style.backgroundImage = "url('" + curSlides()[idx].img + "')";
         if (label) label.textContent = slides[idx].label;
         bg.style.opacity = 1;
       }, 300);
     }
-    bg.style.backgroundImage = "url('" + slides[0].img + "')";
-    setInterval(function(){ show((idx + 1) % slides.length); }, 4000);
+    bg.style.backgroundImage = "url('" + curSlides()[0].img + "')";
+    setInterval(function(){ var s = curSlides(); show((idx + 1) % s.length); }, 4000);
+    bbbHeroApplyMode = function(){ idx = 0; show(0); };
   })();
   var pwaInstallBtn = $("#bbb-ott-pwa-install");
   if (pwaInstallBtn) pwaInstallBtn.addEventListener("click", function(){
@@ -2090,17 +2183,17 @@
      lines. Counts in English digits. Cached 60s so a burst of cards on
      load does not hammer Supabase. */
   var bbbOttChatInsertToggle = "ad";
-  var bbbOttChatResultsCache = {counts: null, at: 0};
+  var bbbOttChatResultsCache = {counts: null, at: 0, mode: ""};
   function bbbOttChatResultsCounts(cb){
     var now = Date.now();
-    if (bbbOttChatResultsCache.counts && (now - bbbOttChatResultsCache.at) < 60000) { cb(bbbOttChatResultsCache.counts); return; }
-    fetch(sbBase() + "poll_votes?select=name,count", {headers: sbHeaders()}).then(function(r){
+    if (bbbOttChatResultsCache.counts && bbbOttChatResultsCache.mode === bbbMode && (now - bbbOttChatResultsCache.at) < 60000) { cb(bbbOttChatResultsCache.counts); return; }
+    fetch(sbBase() + bbbVoteTable() + "?select=name,count", {headers: sbHeaders()}).then(function(r){
       if (!r.ok) throw new Error("sb");
       return r.json();
     }).then(function(rows){
       var counts = {};
       (rows || []).forEach(function(x){ if (x && typeof x.name === "string") counts[x.name] = parseInt(x.count, 10) || 0; });
-      bbbOttChatResultsCache = {counts: counts, at: Date.now()};
+      bbbOttChatResultsCache = {counts: counts, at: Date.now(), mode: bbbMode};
       cb(counts);
     }).catch(function(){ cb(null); });
   }
@@ -2355,12 +2448,12 @@
     return sbCuteName(deviceId);
   }
   function sbLoad(){
-    return fetch(sbBase() + "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&order=t.desc&limit=100", {headers: sbHeaders()})
+    return fetch(sbBase() + bbbChatTable() + "?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&order=t.desc&limit=100", {headers: sbHeaders()})
       .then(function(r){ if (!r.ok) throw new Error("err"); return r.json(); })
       .then(function(rows){
         var list = (Array.isArray(rows) ? rows : []).reverse();
         /* Pinned messages must show even when older than the latest 100. */
-        return fetch(sbBase() + "chat_messages?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&pinned=eq.true&order=t.asc&limit=10", {headers: sbHeaders()})
+        return fetch(sbBase() + bbbChatTable() + "?select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url&pinned=eq.true&order=t.asc&limit=10", {headers: sbHeaders()})
           .then(function(r2){ return r2.ok ? r2.json() : []; })
           .then(function(pinned){
             var byId = {};
@@ -2377,7 +2470,7 @@
       return Promise.resolve({ok: true, name: sbDirectName()});
     }
     if (body.action === "like" || body.action === "react") {
-      return fetch(sbBase() + "chat_messages?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url", {headers: sbHeaders()})
+      return fetch(sbBase() + bbbChatTable() + "?id=eq." + encodeURIComponent(body.id) + "&select=id,name,text,t,parent,likes,reacts,photo,pinned,author,image_url", {headers: sbHeaders()})
         .then(function(r){ if (!r.ok) throw new Error("err"); return r.json(); })
         .then(function(rows){
           if (!rows || !rows.length) throw new Error("err");
@@ -2395,7 +2488,7 @@
             if (!had) { reacts[em] = reacts[em] || []; reacts[em].push(device); }
             var li = likes.indexOf(device); if (li >= 0) likes.splice(li, 1);
           }
-          return fetch(sbBase() + "chat_messages?id=eq." + encodeURIComponent(m.id), {
+          return fetch(sbBase() + bbbChatTable() + "?id=eq." + encodeURIComponent(m.id), {
             method: "PATCH",
             headers: Object.assign({"Content-Type": "application/json", "Prefer": "return=representation"}, sbHeaders()),
             body: JSON.stringify({likes: likes, reacts: reacts})
@@ -2434,7 +2527,7 @@
       pinned: false,
       author: (typeof googleUser !== "undefined" && googleUser) ? ("g_" + googleUser.id) : device
     };
-    return fetch(sbBase() + "chat_messages", {
+    return fetch(sbBase() + bbbChatTable(), {
       method: "POST",
       headers: Object.assign({"Content-Type": "application/json", "Prefer": "return=representation"}, sbHeaders()),
       body: JSON.stringify(msg)
@@ -2454,7 +2547,7 @@
       body.googlePhoto = googleUser.avatar || "";
       body.googleId = googleUser.id || "";
     }
-    return fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})
+    return fetch("/api/chat" + (bbbMode === "hindi" ? "?mode=hi" : ""), {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})
       .then(function(r){ if (!r.ok) throw new Error("err"); return r.json(); })
       .then(function(d){ if (!d || d.error) throw new Error("err"); chatDirect = false; return d; })
       .catch(function(){
@@ -2820,7 +2913,7 @@
     if (scroll && nearBottom) list.scrollTop = list.scrollHeight;
   }
   function loadChat(){
-    fetch("/api/chat").then(function(r){ return r.json(); }).then(function(d){
+    fetch("/api/chat" + (bbbMode === "hindi" ? "?mode=hi" : "")).then(function(r){ return r.json(); }).then(function(d){
       if (!d.messages) throw new Error("err");
       chatDirect = false;
       d.messages.forEach(function(m){ renderChatMsg(m, true); });
@@ -3073,6 +3166,19 @@
     {key:"Monami Ghosh", short:"Monami", photo:"/contestants/monami2.jpg"},
     {key:"Sourav Das", short:"Sourav", photo:"/contestants/sourav2.jpg"}
   ];
+  /* site-109: Hindi contestants (Bigg Boss 20) — separate list, counts start at 0. */
+  var VOTE99_BN = VOTE99;
+  var VOTE99_HI = [
+    {key:"Qazi Touqeer", short:"Qazi", photo:"/contestants/hi-qazi.jpg"},
+    {key:"Kanika Mann", short:"Kanika", photo:"/contestants/hi-kanika.jpg"},
+    {key:"Gullu", short:"Gullu", photo:"/contestants/hi-gullu.jpg"},
+    {key:"Arishfa Khan", short:"Arishfa", photo:"/contestants/hi-arishfa.jpg"},
+    {key:"ScoutOP", short:"Scout", photo:"/contestants/hi-scout.jpg"},
+    {key:"Yung DSA", short:"Yung", photo:"/contestants/hi-yung.jpg"},
+    {key:"Uditi Singh", short:"Uditi", photo:"/contestants/hi-uditi.jpg"},
+    {key:"Mahhi Vij", short:"Mahhi", photo:"/contestants/hi-mahhi.jpg"},
+    {key:"Aamrapali Dubey", short:"Aamrapali", photo:"/contestants/hi-aamrapali.jpg"}
+  ];
   var vote99Mine = {};
   var vote99Used = 0;
   var vote99Pending = {};
@@ -3123,10 +3229,10 @@
     if (typeof googleUser === "undefined" || !googleUser || !googleUser.id) return;
     var ph = googleUser.avatar || "";
     if (!ph || ph.indexOf("http") !== 0 || ph.indexOf("/avatars/") >= 0) return;
-    var flag = "bbb-photo-synced-" + googleUser.id;
+    var flag = "bbb-photo-synced-" + googleUser.id + "-" + bbbMode;
     try { if (localStorage.getItem(flag) === ph) return; } catch (e) {}
     try {
-      fetch(sbBase() + "chat_messages?author=eq." + encodeURIComponent("g_" + googleUser.id), {
+      fetch(sbBase() + bbbChatTable() + "?author=eq." + encodeURIComponent("g_" + googleUser.id), {
         method: "PATCH",
         headers: Object.assign({"Content-Type": "application/json"}, sbHeaders()),
         body: JSON.stringify({photo: ph})
@@ -3143,7 +3249,7 @@
   function voteKey(){ return googleUser ? ("g_" + googleUser.id + "_" + bbbTodayDhaka()) : null; }
   /* Profile key (stable, no date): vote_profiles.user_id stays per Google account. */
   function profileKey(){ return googleUser ? ("g_" + googleUser.id) : null; }
-  function mineStorageKey(){ var k = voteKey(); return k ? ("bbb-google-vote99-" + k) : null; }
+  function mineStorageKey(){ var k = voteKey(); return k ? ("bbb-google-vote99-" + (bbbMode === "hindi" ? "hi-" : "") + k) : null; }
   function vote99SaveMine(){
     var k = mineStorageKey(); if (!k) return;
     try { localStorage.setItem(k, JSON.stringify(vote99Mine)); } catch (e) {}
@@ -3412,7 +3518,7 @@
   function vote99Load(){
     var k = voteKey();
     if (!k) { vote99LoadDirect(); return; }
-    fetch("/api/poll?device=" + encodeURIComponent(k)).then(function(r){
+    fetch("/api/poll?device=" + encodeURIComponent(k) + (bbbMode === "hindi" ? "&mode=hi" : "")).then(function(r){
       if (!r.ok) throw new Error("api");
       return r.json();
     }).then(vote99Apply).catch(function(){ vote99LoadDirect(); });
@@ -3429,7 +3535,7 @@
     var k = voteKey();
     function loadTotals(){
       try {
-        fetch(sbBase() + "poll_votes?select=name,count", {headers: sbHeaders()}).then(function(r){
+        fetch(sbBase() + bbbVoteTable() + "?select=name,count", {headers: sbHeaders()}).then(function(r){
           if (!r.ok) throw new Error("sb");
           return r.json();
         }).then(function(rows){
@@ -3442,7 +3548,7 @@
     }
     if (!k) { vote99LoadMineLocal(); loadTotals(); return; }
     try {
-      fetch(sbBase() + "rpc/get_my_votes", {method: "POST", headers: Object.assign({}, sbHeaders(), {"Content-Type": "application/json"}), body: JSON.stringify({p_device: k})})
+      fetch(sbBase() + "rpc/" + bbbMyVotesRpc(), {method: "POST", headers: Object.assign({}, sbHeaders(), {"Content-Type": "application/json"}), body: JSON.stringify({p_device: k})})
         .then(function(r){ if (!r.ok) throw new Error("rpc"); return r.json(); })
         .then(function(mine){
           if (mine && typeof mine === "object") {
@@ -3502,11 +3608,11 @@
   /* Send one contestant's votes: /api/poll first, direct RPC when Workers are down. */
   function vote99Send(key, n){
     var body = JSON.stringify({device: voteKey(), choice: key, count: n});
-    return fetch("/api/poll", {method:"POST", headers:{"Content-Type":"application/json"}, body: body})
+    return fetch("/api/poll" + (bbbMode === "hindi" ? "?mode=hi" : ""), {method:"POST", headers:{"Content-Type":"application/json"}, body: body})
       .then(function(r){ if (!r.ok) throw new Error("api"); return r.json(); })
       .then(function(d){ if (d && d.error) throw new Error("api"); if (d) vote99Apply(d); return d; })
       .catch(function(){
-        return fetch(sbBase() + "rpc/cast_vote99", {method:"POST", headers: Object.assign({}, sbHeaders(), {"Content-Type":"application/json"}), body: JSON.stringify({p_device: voteKey(), p_choice: key, p_n: n})})
+        return fetch(sbBase() + "rpc/" + bbbVote99Rpc(), {method:"POST", headers: Object.assign({}, sbHeaders(), {"Content-Type":"application/json"}), body: JSON.stringify({p_device: voteKey(), p_choice: key, p_n: n})})
           .then(function(r){ if (!r.ok) throw new Error("rpc"); return r.json(); })
           .then(function(d){ if (d && d.error) throw new Error("rpc"); if (d) vote99Apply(d); return d; });
       });
@@ -3686,7 +3792,7 @@
       hair.addColorStop(0, "#1f80e0"); hair.addColorStop(1, "#ec4899");
       ctx.fillStyle = hair; ctx.fillRect(0, 0, W, 7);
       /* Brand: gold bar-chart icon + BIGG BOSS BANGLA SEASON 3. */
-      var brand = "BIGG BOSS BANGLA  •  SEASON 3";
+      var brand = bbbMode === "hindi" ? "BIGG BOSS HINDI  •  SEASON 20" : "BIGG BOSS BANGLA  •  SEASON 3";
       ctx.font = '700 30px "' + LAT + '", sans-serif';
       ctx.fillStyle = "#fbbf24"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
       var bw = ctx.measureText(brand).width;
@@ -3802,7 +3908,8 @@
       vote99PosterBusy = false;
       if (!cv) return;
       var url = bbbUtmUrl("vote_poster");
-      var text = "আমি Bigg Boss Bangla-তে ভোট দিলাম! তুমিও তোমার প্রিয় প্রতিযোগীকে ভোট দাও: " + url;
+      var bbName = bbbMode === "hindi" ? "Bigg Boss Hindi" : "Bigg Boss Bangla";
+    var text = "আমি " + bbName + "-তে ভোট দিলাম! তুমিও তোমার প্রিয় প্রতিযোগীকে ভোট দাও: " + url;
       function showShareView(){
         var img = $("#bbb-ott-vote99-posterimg");
         var dl = $("#bbb-ott-vote99-poster-dl");
@@ -3819,7 +3926,7 @@
             if (!blob) { showShareView(); return; }
             var file = new File([blob], "amar-vote-bigg-boss.png", {type: "image/png"});
             if (navigator.canShare && navigator.canShare({files: [file]})) {
-              navigator.share({files: [file], title: "Bigg Boss Bangla — আমার ভোট", text: text, url: url}).catch(function(){ showShareView(); });
+              navigator.share({files: [file], title: (bbbMode === "hindi" ? "Bigg Boss Hindi" : "Bigg Boss Bangla") + " — আমার ভোট", text: text, url: url}).catch(function(){ showShareView(); });
             } else {
               showShareView();
             }
@@ -3838,7 +3945,9 @@
     if (cfg && cfg.live) cfg.live = extractSrc(cfg.live);
     if (cfg && cfg.s2) cfg.s2 = extractSrc(cfg.s2);
     if (cfg && cfg.s3) cfg.s3 = extractSrc(cfg.s3);
-    if (cfg && cfg.live && frame && frame.getAttribute("src") !== cfg.live) load(ytApiUrl(cfg.live), "Main Live HD");
+    if (cfg && cfg.live) bbbLiveUrl = cfg.live;
+    /* Hindi mode: never load the Bangla live into the player (placeholder is showing). */
+    if (cfg && cfg.live && bbbMode === "bangla" && frame && frame.getAttribute("src") !== cfg.live) load(ytApiUrl(cfg.live), "Main Live HD");
     if (webframe && !webframe.hidden) applyFrameGeometry();
     /* No server buttons any more (one live only) — nothing to sync here. */
   }
@@ -3970,7 +4079,7 @@
     resultsOvDone = true;
   }
   function resultsOvFetchTotals(){
-    return fetch(sbBase() + "poll_votes?select=name,count", {headers: sbHeaders()}).then(function(r){
+    return fetch(sbBase() + bbbVoteTable() + "?select=name,count", {headers: sbHeaders()}).then(function(r){
       if (!r.ok) throw new Error("sb");
       return r.json();
     }).then(function(rows){
@@ -3980,6 +4089,8 @@
     });
   }
   function resultsOvPollFlag(){
+    /* Hindi mode: the overlay lives inside the Bangla player — never show it there. */
+    if (bbbMode !== "bangla") return;
     try {
       fetch(sbBase() + "live_config?select=show_results&id=eq.1", {headers: sbHeaders()}).then(function(r){
         if (!r.ok) throw new Error("sb");
@@ -4008,6 +4119,116 @@
     resultsOvPollFlag();
     setInterval(resultsOvPollFlag, 15000);
   }
+
+  /* ---------- site-109: Bangla / Hindi mode switch ----------
+     Switching never reloads the page. In Bangla mode nothing about the
+     video, vote or chat changes. Switching to Hindi stops the Bangla live
+     (the user chose it) and shows the placeholder; switching back
+     re-mounts the live player from the saved URL. */
+  var bbbModeWired = false;
+  function bbbClearChat(){
+    chatRows = {}; chatData = {}; chatThreads = {};
+    bbbOttChatMsgCount = 0; bbbOttChatInsertToggle = "ad";
+    bbbOttChatResultsCache = {counts: null, at: 0, mode: ""};
+    bbbOttChatLoaded = false; bbbOttUnreadCount = 0;
+    if (list) list.textContent = "";
+    if (ovList) ovList.textContent = "";
+    if (fsList) fsList.textContent = "";
+    if (pinnedBox) { pinnedBox.hidden = true; pinnedBox.textContent = ""; }
+    if (ovPinned) { ovPinned.hidden = true; ovPinned.textContent = ""; }
+    if (fsPinned) { fsPinned.hidden = true; fsPinned.textContent = ""; }
+    hideChatEmpty();
+  }
+  function bbbRenderHiEps(){
+    var grid = document.getElementById("bbb-ott-epgrid-hi");
+    if (!grid || grid.getAttribute("data-bbb-built")) return;
+    grid.setAttribute("data-bbb-built", "1");
+    BBB_HI_EPS.forEach(function(e, i){
+      var a = document.createElement("a");
+      a.className = "bbb-ott-epcard";
+      a.href = "/episodes/hi-ep-" + e[0] + ".html";
+      var im = document.createElement("img");
+      im.src = "https://i.ytimg.com/vi/" + e[1] + "/hqdefault.jpg";
+      im.alt = e[2]; im.loading = "lazy";
+      a.appendChild(im);
+      var sp = document.createElement("span");
+      sp.textContent = "Episode " + e[0];
+      a.appendChild(sp);
+      var b = document.createElement("b");
+      b.textContent = e[2];
+      a.appendChild(b);
+      grid.appendChild(a);
+      /* Same ad rhythm as the Bangla grid (one 320x50 after every ~7 cards). */
+      if ((i + 1) % 7 === 0) {
+        var ad = document.createElement("div");
+        ad.className = "bbb-ott-epad";
+        var cfg = document.createElement("script");
+        cfg.type = "text/javascript";
+        cfg.text = "atOptions={'key':'a7bd3f7ad17b0aedbbf12d313ec2980d','format':'iframe','height':50,'width':320,'params':{}};";
+        var src = document.createElement("script");
+        src.type = "text/javascript";
+        src.src = "https://bancadeltempoidea.org/22/a7bd3f7ad17b0aedbbf12d313ec2980d";
+        ad.appendChild(cfg); ad.appendChild(src);
+        grid.appendChild(ad);
+      }
+    });
+  }
+  function bbbSetMode(mode, initial){
+    if (mode !== "bangla" && mode !== "hindi") mode = "bangla";
+    bbbMode = mode;
+    try { localStorage.setItem("bbb-server-mode", mode); } catch (e) {}
+    try {
+      var u = new URL(location.href);
+      if (mode === "hindi") u.searchParams.set("server", "hindi");
+      else u.searchParams.delete("server");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e2) {}
+    if (root) root.classList.toggle("bbb-ott-hindi", mode === "hindi");
+    var bnBtn = document.getElementById("bbb-ott-server-bn");
+    var hiBtn = document.getElementById("bbb-ott-server-hi");
+    if (bnBtn) bnBtn.className = "bbb-ott-serverswitch-btn" + (mode === "bangla" ? " is-on-bn" : "");
+    if (hiBtn) hiBtn.className = "bbb-ott-serverswitch-btn" + (mode === "hindi" ? " is-on-hi" : "");
+    if (!bbbModeWired) {
+      bbbModeWired = true;
+      if (bnBtn) bnBtn.addEventListener("click", function(){ bbbSetMode("bangla"); });
+      if (hiBtn) hiBtn.addEventListener("click", function(){ bbbSetMode("hindi"); });
+    }
+    var hTitle = document.getElementById("bbb-ott-hero-title");
+    var hSub = document.getElementById("bbb-ott-hero-sub");
+    var hFin = document.getElementById("bbb-ott-hero-finale");
+    if (hTitle) hTitle.innerHTML = mode === "hindi" ? "Bigg Boss Hindi<br>Season 20" : "Bigg Boss Bangla<br>Season 3";
+    if (hSub) hSub.textContent = mode === "hindi" ? "ভোট দাও, এপিসোড দেখো আর লাইভ চ্যাট করো — সব এক জায়গায়।" : "ঘরের ভেতরের লাইভ দেখো, ভোট দাও আর লাইভ চ্যাট করো — সব এক জায়গায়।";
+    if (hFin) hFin.textContent = mode === "hindi" ? "ফিনালে: ~২০ ডিসেম্বর (আনুমানিক)" : "ফিনালে: ৬ ডিসেম্বর, রাত ৯:৩০";
+    if (typeof bbbHeroApplyMode === "function") bbbHeroApplyMode();
+    /* Player: Hindi shows the placeholder and stops the Bangla live;
+       back to Bangla re-mounts the live from the saved URL. */
+    var player = document.getElementById("bbb-ott-player");
+    var playerHi = document.getElementById("bbb-ott-player-hi");
+    if (mode === "hindi") {
+      if (frame && frame.getAttribute("src")) bbbLiveUrl = frame.getAttribute("src");
+      if (frame) frame.removeAttribute("src");
+      if (resultsOvActive) resultsOvHide();
+      if (player) player.hidden = true;
+      if (playerHi) playerHi.hidden = false;
+    } else {
+      if (playerHi) playerHi.hidden = true;
+      if (player) player.hidden = false;
+      if (!initial && bbbLiveUrl && frame && frame.getAttribute("src") !== bbbLiveUrl) load(ytApiUrl(bbbLiveUrl), "Main Live HD");
+    }
+    /* Vote panel: swap the contestant list, reset state, reload. */
+    VOTE99 = (mode === "hindi") ? VOTE99_HI : VOTE99_BN;
+    vote99Mine = {}; vote99Used = 0; vote99Pending = {}; vote99PendingTotal = 0;
+    vote99JustSubmitted = {}; vote99Counts = {}; vote99TotalAll = 0; vote99Submitting = false;
+    vote99SetVoteUIVisible(true);
+    vote99ShowErr("");
+    vote99LoadMineLocal();
+    vote99Load();
+    /* Chat: clear and reload from the mode's table. */
+    bbbClearChat();
+    loadChat();
+    bbbRenderHiEps();
+  }
+  bbbSetMode(bbbMode, true);
   resultsOvInit();
 })();
 </script>
