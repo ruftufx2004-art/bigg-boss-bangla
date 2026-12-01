@@ -2421,23 +2421,37 @@
      number of times the live page was opened, NOT the now-watching count
      (that one still comes from /api/stats and pauses when the Workers
      free limit is exhausted). */
-  (function(){
+  /* Site-113: per-mode visit counter — Bangla counts key "live", Hindi
+     counts key "live_hi", once per session per mode. Called at load and
+     whenever the user switches modes. */
+  function bbbBumpLiveView(){
     var el = document.getElementById("bbb-ott-liveviews");
     if (!el) return;
     function show(n){ el.textContent = fmt(n); }
-    if (sessionStorage.getItem("bbb-liveview")) {
-      fetch(sbBase() + "page_views?page=eq.live&select=views", {headers: sbHeaders()})
+    var liveKey = bbbMode === "hindi" ? "live_hi" : "live";
+    var liveFlag = bbbMode === "hindi" ? "bbb-liveview-hi" : "bbb-liveview";
+    if (sessionStorage.getItem(liveFlag)) {
+      fetch(sbBase() + "page_views?page=eq." + liveKey + "&select=views", {headers: sbHeaders()})
         .then(function(r){ return r.json(); })
         .then(function(d){ if (d && d[0] != null) show(d[0].views); })
         .catch(function(){});
       return;
     }
     var h = sbHeaders(); h["Content-Type"] = "application/json";
-    fetch(sbBase() + "rpc/bump_page_view", {method: "POST", headers: h, body: JSON.stringify({p_page: "live"})})
+    fetch(sbBase() + "rpc/bump_page_view", {method: "POST", headers: h, body: JSON.stringify({p_page: liveKey})})
       .then(function(r){ return r.json(); })
-      .then(function(n){ if (typeof n === "number") { try { sessionStorage.setItem("bbb-liveview", "1"); } catch (e) {} show(n); } })
+      .then(function(n){ if (typeof n === "number") { try { sessionStorage.setItem(liveFlag, "1"); } catch (e) {} show(n); } })
       .catch(function(){});
-  })();
+  }
+  /* Site-113: count every mode switch (audience diversion). No session
+     flag — each switch is one increment. */
+  function bbbBumpSwitch(toMode){
+    try {
+      var h = sbHeaders(); h["Content-Type"] = "application/json";
+      fetch(sbBase() + "rpc/bump_page_view", {method: "POST", headers: h, body: JSON.stringify({p_page: toMode === "hindi" ? "switch_to_hi" : "switch_to_bn"})}).catch(function(){});
+    } catch (e) {}
+  }
+  bbbBumpLiveView();
   /* Site-105: OK.ru view count under the live player. The number lives in
      Supabase page_views (key "ok_live") and is synced from OK.ru every
      30 minutes by an automated check — the page re-reads it every 5
@@ -3418,7 +3432,7 @@
      more; the name comes from the Google profile at post time. */
   /* ---------- Site stats tracking (Admin Panel) ---------- */
   (function(){
-    function track(t){ try { fetch("/api/track", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:t, page:location.pathname, device:deviceId})}).catch(function(){}); } catch (e) {} }
+    function track(t){ try { fetch("/api/track", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({type:t, page:location.pathname, device:deviceId, mode:bbbMode})}).catch(function(){}); } catch (e) {} }
     track("view");
     setInterval(function(){ track("heartbeat"); }, 60000);
   })();
@@ -4193,6 +4207,7 @@
   }
   function bbbSetMode(mode, initial){
     if (mode !== "bangla" && mode !== "hindi") mode = "bangla";
+    var prevMode = bbbMode;
     bbbMode = mode;
     try { localStorage.setItem("bbb-server-mode", mode); } catch (e) {}
     try {
@@ -4247,6 +4262,10 @@
     bbbRenderHiEps();
     if (mode === "hindi") bbbLoadHiChatCount();
     if (!initial) loadRealCounts();
+    /* Site-113: count the visit in the new mode (once per session) and
+       count the switch itself (audience diversion). */
+    if (!initial) bbbBumpLiveView();
+    if (!initial && prevMode !== mode) bbbBumpSwitch(mode);
   }
   bbbSetMode(bbbMode, true);
   resultsOvInit();
