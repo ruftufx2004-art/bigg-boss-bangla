@@ -758,6 +758,8 @@
 @media (max-width:600px){
   .bbb-ott-root.bbb-ott-hindi .bbb-ott-epgrid-hi{grid-template-columns:repeat(2,1fr); gap:10px;}
   .bbb-ott-root.bbb-ott-hindi .bbb-ott-player-hi{margin-left:-10px; margin-right:-10px; width:calc(100% + 20px); border-radius:0;}
+  /* Site-111: Bangla grid 2-per-row on phones, like Hindi. */
+  .bbb-ott-epgrid{grid-template-columns:repeat(2,1fr); gap:10px;}
 }
 
 /* ---------- Responsive ---------- */
@@ -2030,10 +2032,25 @@
   /* ---------- Real viewer counter (from /api/stats — no fake numbers) ---------- */
   var viewEl = $("#bbb-ott-viewcount"), chatCountEl = $("#bbb-ott-chatcount"), heroViewEl = $("#bbb-ott-hero-viewers");
   function fmt(n){ return n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/,"") + "K" : String(n); }
+  /* Site-111: the chat header count is mode-aware. /api/stats chatTotal
+     counts the Bangla chat_messages table, so in Hindi mode we count this
+     mode's own table directly from Supabase instead (works even when the
+     Workers limit is exhausted). */
+  function bbbLoadHiChatCount(){
+    try {
+      if (typeof SB_ANON === "undefined" || !SB_ANON || typeof sbBase !== "function" || typeof sbHeaders !== "function") return;
+      fetch(sbBase() + bbbChatTable() + "?select=id&limit=1", {headers: Object.assign(sbHeaders(), {"Prefer": "count=exact"})}).then(function(r){
+        var range = r.headers.get("content-range") || "";
+        var n = parseInt((range.split("/")[1] || ""), 10);
+        if (!isNaN(n) && chatCountEl) chatCountEl.textContent = fmt(n);
+      }).catch(function(){});
+    } catch (e) {}
+  }
   function loadRealCounts(){
+    if (bbbMode === "hindi") bbbLoadHiChatCount();
     fetch("/api/stats").then(function(r){ return r.json(); }).then(function(d){
       if (d.liveNow != null) { if (viewEl) viewEl.textContent = fmt(d.liveNow); if (heroViewEl) heroViewEl.textContent = fmt(d.liveNow) + " জন"; }
-      if (d.chatTotal != null) chatCountEl.textContent = fmt(d.chatTotal);
+      if (d.chatTotal != null && bbbMode !== "hindi" && chatCountEl) chatCountEl.textContent = fmt(d.chatTotal);
     }).catch(function(){});
   }
   loadRealCounts(); setInterval(loadRealCounts, 60000);
@@ -4228,6 +4245,7 @@
     bbbClearChat();
     loadChat();
     bbbRenderHiEps();
+    if (!initial) loadRealCounts();
   }
   bbbSetMode(bbbMode, true);
   resultsOvInit();
