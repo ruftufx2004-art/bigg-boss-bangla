@@ -720,6 +720,7 @@
 .bbb-ott-serverswitch-btn.is-on-hi{background:#f97316; border-color:#f97316; color:#fff;}
 /* Hindi live placeholder (no live source yet): frosted glass, 16:9 like the player */
 .bbb-ott-player-hi{position:relative; width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; display:none; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(249,115,22,.22), rgba(124,58,237,.18) 55%, rgba(0,0,0,.55)); border:1px solid rgba(255,255,255,.16); box-shadow:0 25px 70px rgba(0,0,0,.6), 0 0 60px rgba(249,115,22,.14); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);}
+.bbb-ott-player-hi iframe{width:100%; height:100%; border:0; display:block;}
 .bbb-ott-player-hi-in{text-align:center; padding:16px;}
 .bbb-ott-player-hi-ic{width:64px; height:64px; margin:0 auto 10px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; background:rgba(249,115,22,.85); box-shadow:0 8px 26px rgba(249,115,22,.5);}
 .bbb-ott-player-hi-t{font-size:17px; font-weight:800; color:#fff;}
@@ -926,13 +927,10 @@
 
       </div>
 
-      <!-- site-109: Hindi live placeholder (no Hindi live source yet) -->
+      <!-- site-116: Hindi live (OK.ru video 17891908001446) — src is set by
+           bbbSetMode only in Hindi mode, so it never loads in Bangla mode. -->
       <div class="bbb-ott-player-hi" id="bbb-ott-player-hi" hidden>
-        <div class="bbb-ott-player-hi-in">
-          <div class="bbb-ott-player-hi-ic">▶</div>
-          <div class="bbb-ott-player-hi-t">হিন্দি লাইভ শীঘ্রই আসছে</div>
-          <div class="bbb-ott-player-hi-s">Bigg Boss Hindi • Season 20</div>
-        </div>
+        <iframe id="bbb-ott-frame-hi" title="Bigg Boss Hindi Live" frameborder="0" allow="autoplay" allowfullscreen></iframe>
       </div>
 
       <!-- Live chat BELOW the video (site-56): moved off the video so it no
@@ -1468,6 +1466,7 @@
     return "bangla";
   })();
   var bbbLiveUrl = ""; /* last known Bangla live URL (page src / admin config) */
+  var bbbHiLiveUrl = "https://ok.ru/videoembed/17891908001446?nochat=1"; /* site-116: Hindi live (OK.ru video 17891908001446) */
   var bbbHeroApplyMode = null; /* assigned by the hero-slides block below */
   /* Hindi episodes: [number, YouTube id, full title], newest first.
      Source: Colors TV official playlist (hidden_files/hi-playlist.txt). */
@@ -4247,18 +4246,21 @@
     if (hSub) hSub.textContent = mode === "hindi" ? "ভোট দাও, এপিসোড দেখো আর লাইভ চ্যাট করো — সব এক জায়গায়।" : "ঘরের ভেতরের লাইভ দেখো, ভোট দাও আর লাইভ চ্যাট করো — সব এক জায়গায়।";
     if (hFin) hFin.textContent = mode === "hindi" ? "ফিনালে: ~২০ ডিসেম্বর (আনুমানিক)" : "ফিনালে: ৬ ডিসেম্বর, রাত ৯:৩০";
     if (typeof bbbHeroApplyMode === "function") bbbHeroApplyMode();
-    /* Player: Hindi shows the placeholder and stops the Bangla live;
-       back to Bangla re-mounts the live from the saved URL. */
+    /* Player: Hindi shows the Hindi live and stops the Bangla live;
+       back to Bangla stops the Hindi live and re-mounts the Bangla one. */
     var player = document.getElementById("bbb-ott-player");
     var playerHi = document.getElementById("bbb-ott-player-hi");
+    var frameHi = document.getElementById("bbb-ott-frame-hi");
     if (mode === "hindi") {
       if (frame && frame.getAttribute("src")) bbbLiveUrl = frame.getAttribute("src");
       if (frame) frame.removeAttribute("src");
       if (resultsOvActive) resultsOvHide();
       if (player) player.hidden = true;
       if (playerHi) playerHi.hidden = false;
+      if (frameHi && frameHi.getAttribute("src") !== bbbHiLiveUrl) frameHi.setAttribute("src", bbbHiLiveUrl);
     } else {
       if (playerHi) playerHi.hidden = true;
+      if (frameHi) frameHi.removeAttribute("src");
       if (player) player.hidden = false;
       if (!initial && bbbLiveUrl && frame && frame.getAttribute("src") !== bbbLiveUrl) load(ytApiUrl(bbbLiveUrl), "Main Live HD");
     }
