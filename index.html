@@ -2397,9 +2397,12 @@
      The anon key is public by design (it is meant for frontend code).
      Direct mode keeps the cute-name rule client-side ("admin" can never be
      claimed) and a 5-second per-device post gap, but it cannot enforce them
-     server-side the way the Worker does. */
-  var SB_URL = "https://epozaiuizcfvbppjfoxp.supabase.co";
-  var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVwb3phaXVpemNmdmJwcGpmb3hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMDA2MjgsImV4cCI6MjExMDU3NjYyOH0.HV0yXVWcKCBb6_h5YUfq-1G94njV9p7U3fP8JucVklU";
+     server-side the way the Worker does.
+     Site-120: Supabase project switched to the new free project
+     (lfiocgtkuglybwngjgoi) after the old project's quota grace ended;
+     chat + results-overlay refresh slowed 15s -> 30s to halve the load. */
+  var SB_URL = "https://lfiocgtkuglybwngjgoi.supabase.co";
+  var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmaW9jZ3RrdWdseWJ3bmdqZ29pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjAzMDMsImV4cCI6MjExMTg5NjMwM30._aycyn680VkFWyy2kI_Oh0Vs4a3lW2GtegdG32mYAMQ";
   var chatDirect = false; // true once we fall back to direct Supabase
   var sbLastPostMs = 0;
   function sbHeaders(){ return {"apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON, "Accept": "application/json"}; }
@@ -2976,7 +2979,7 @@
       }).catch(function(){});
     });
   }
-  loadChat(); setInterval(loadChat, 15000);
+  loadChat(); setInterval(loadChat, 30000);
   setInterval(function(){
     Object.keys(chatRows).forEach(function(id){
       var tm = chatRows[id].querySelector(".bbb-ott-msg-time");
@@ -4155,7 +4158,7 @@
       if (panel) panel.scrollIntoView({behavior:"smooth", block:"start"});
     });
     resultsOvPollFlag();
-    setInterval(resultsOvPollFlag, 15000);
+    setInterval(resultsOvPollFlag, 30000);
   }
 
   /* ---------- site-109: Bangla / Hindi mode switch ----------
