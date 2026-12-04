@@ -98,6 +98,9 @@ export async function onRequest(context) {
     return json(data);
   }
   if (request.method === "POST") {
+    /* site-122: Bangla voting CLOSED (finale Dec 6, 2026; Hotstar closed the
+       official voting line). Reject Bangla votes; Hindi (Bigg Boss 20) stays open. */
+    if (cfg === POLLS.bn) return json({ error: "voting closed" }, 200);
     let body = {};
     try { body = await request.json(); } catch (e) { return json({ error: "bad json" }, 400); }
     const device = String(body.device || "").slice(0, 64);

@@ -3202,6 +3202,9 @@
   var ADMIN_GOOGLE_ID = "12ffae63-641b-4254-8e49-d773aa383de7";
   function isAdmin(){ return !!(googleUser && googleUser.id === ADMIN_GOOGLE_ID); }
   var VOTE99_RESULTS_LOCKED = true; /* site-60: hide the results bars from everyone. */
+  /* site-122: Bangla voting CLOSED (finale Dec 6, 2026; Hotstar closed the
+     official voting line). Hindi (Bigg Boss 20) voting stays open. */
+  function bbbVotingClosed(){ return bbbMode !== "hindi"; }
   var VOTE99 = [
     {key:"Rajveer Dey", short:"Rajveer", photo:"/contestants/rajveer.jpg"},
     {key:"Srijla Guha", short:"Srijla", photo:"/contestants/srijla.jpg"},
@@ -3454,10 +3457,14 @@
     if (msg) { e.textContent = msg; e.hidden = false; } else { e.hidden = true; }
   }
   function vote99Render(){
+    var closed = bbbVotingClosed();
     var left = isAdmin() ? Infinity : (VOTE99_TOTAL - vote99Used - vote99PendingTotal);
     if (left < 0) left = 0;
     var pendEl = $("#bbb-ott-vote99-pending");
-    if (!googleUser) {
+    if (closed) {
+      if (vote99Left) vote99Left.textContent = "🗳️ ভোটিং বন্ধ হয়ে গেছে — Hotstar ভোটিং লাইন বন্ধ করে দিয়েছে";
+      if (pendEl) pendEl.hidden = true;
+    } else if (!googleUser) {
       if (vote99Left) vote99Left.textContent = "ভোট দিতে Google দিয়ে লগইন করো";
       if (pendEl) pendEl.hidden = true;
     } else if (isAdmin()) {
@@ -3471,14 +3478,19 @@
       if (pendEl) { pendEl.hidden = vote99PendingTotal <= 0 || vote99SubmitShowing; if (vote99PendingTotal > 0) pendEl.textContent = "⏳ " + vote99PendingTotal + " ভোট সাবমিটের অপেক্ষায়"; }
     }
     var vote99TimerLine = $("#bbb-ott-vote99-timerline");
-    if (vote99TimerLine) vote99TimerLine.hidden = !(googleUser && left <= 0 && !isAdmin()) || vote99SubmitShowing;
+    if (vote99TimerLine) vote99TimerLine.hidden = closed || !(googleUser && left <= 0 && !isAdmin()) || vote99SubmitShowing;
+    var vote99NoteEl = $("#bbb-ott-vote99-note");
+    if (vote99NoteEl) vote99NoteEl.textContent = closed ? "ভোটিং বন্ধ হয়ে গেছে — নতুন করে আর ভোট দেওয়া যাবে না।" : "প্রতিদিন ৯৯ ভোট — রাত ১২টায় আবার নতুন ৯৯ ভোট পাবে। ছবিতে চাপ দিলে ১টা করে ভোট জমা হবে, Submit চাপলে ভোট যাবে। লগইন ছাড়া ভোট যাবে না।";
     if (vote99Thanks) vote99Thanks.hidden = vote99Used <= 0 || vote99SubmitShowing;
     var vote99ShareWrap = $("#bbb-ott-vote99-sharewrap");
     if (vote99ShareWrap) vote99ShareWrap.hidden = vote99Used <= 0 || vote99SubmitShowing;
     var submitBtn = $("#bbb-ott-vote99-submit");
     if (submitBtn) {
-      submitBtn.disabled = (vote99PendingTotal <= 0) || vote99Submitting || !googleUser;
-      submitBtn.textContent = vote99Submitting ? "পাঠানো হচ্ছে…" : (vote99PendingTotal > 0 ? ("Submit (" + vote99PendingTotal + " ভোট)") : "Submit");
+      if (closed) { submitBtn.disabled = true; submitBtn.textContent = "ভোটিং বন্ধ"; }
+      else {
+        submitBtn.disabled = (vote99PendingTotal <= 0) || vote99Submitting || !googleUser;
+        submitBtn.textContent = vote99Submitting ? "পাঠানো হচ্ছে…" : (vote99PendingTotal > 0 ? ("Submit (" + vote99PendingTotal + " ভোট)") : "Submit");
+      }
     }
     if (vote99Grid) {
       vote99Grid.textContent = "";
@@ -3607,6 +3619,7 @@
   }
   /* Tap = allocate votes LOCALLY as pending (not sent yet). Admin: 1 click = 99 votes. */
   function vote99Tap(key){
+    if (bbbVotingClosed()) return;
     if (!googleUser) { showLoginPop(); return; }
     if (vote99Submitting) return;
     var left = isAdmin() ? Infinity : (VOTE99_TOTAL - vote99Used - vote99PendingTotal);
@@ -3618,6 +3631,7 @@
   }
   /* Submit = send all pending votes, then show thanks + share. */
   function vote99Submit(){
+    if (bbbVotingClosed()) return;
     if (!googleUser) { showLoginPop(); return; }
     if (vote99PendingTotal <= 0 || vote99Submitting) return;
     vote99Submitting = true;
@@ -3651,6 +3665,7 @@
   }
   /* Send one contestant's votes: /api/poll first, direct RPC when Workers are down. */
   function vote99Send(key, n){
+    if (bbbVotingClosed()) return Promise.reject(new Error("closed"));
     var body = JSON.stringify({device: voteKey(), choice: key, count: n});
     return fetch("/api/poll" + (bbbMode === "hindi" ? "?mode=hi" : ""), {method:"POST", headers:{"Content-Type":"application/json"}, body: body})
       .then(function(r){ if (!r.ok) throw new Error("api"); return r.json(); })
