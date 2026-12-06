@@ -784,6 +784,19 @@
 @media (prefers-reduced-motion:reduce){
   .bbb-ott-root *{animation:none !important; transition:none !important;}
 }
+/* site-123: Finale countdown bar (Bangla only). */
+.bbb-ott-cdbar-wrap{margin-top:14px;}
+.bbb-ott-cdbar{position:relative;height:118px;border-radius:16px;border:2px solid #f2b705;background:#16161a;overflow:hidden;box-shadow:0 0 24px rgba(242,183,5,.18);}
+.bbb-ott-cdbar-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6100,#f2b705 55%,#ff7a00);transition:width 1s linear;}
+.bbb-ott-cdbar-tip{position:absolute;top:0;bottom:0;left:0;width:4px;background:#fff3b0;box-shadow:0 0 14px 4px rgba(255,210,80,.85);transition:left 1s linear;}
+.bbb-ott-cdbar-row{position:relative;z-index:2;display:flex;justify-content:center;gap:8px;align-items:flex-start;height:100%;padding-top:22px;}
+.bbb-ott-cdbar-cell{display:flex;flex-direction:column;align-items:center;}
+.bbb-ott-cdbar-num{font-size:clamp(40px,12vw,60px);font-weight:800;color:#fff;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.75);}
+.bbb-ott-cdbar-lab{font-size:10px;letter-spacing:2px;color:#f5f5f5;margin-top:6px;text-shadow:0 1px 6px rgba(0,0,0,.8);}
+.bbb-ott-cdbar-colon{font-size:clamp(34px,10vw,50px);color:#fff;line-height:1;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.75);}
+.bbb-ott-cdbar-pct{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--bbb-muted);}
+.bbb-ott-cdbar-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;}
+.bbb-ott-root.bbb-ott-hindi .bbb-ott-cdbar-wrap{display:none;}
 </style>
 
   <div class="bbb-ott-toast" id="bbb-ott-toast" role="status" aria-live="polite"></div>
@@ -816,8 +829,25 @@
         <button type="button" class="bbb-ott-hero-btn bbb-ott-hero-btn--app" id="bbb-ott-hero-appbtn" title="অ্যাপ ডাউনলোড করো">📲 অ্যাপ ডাউনলোড</button>
       </div>
       <div class="bbb-ott-hero-meta"><span id="bbb-ott-hero-stats">এখন দেখছে: <b id="bbb-ott-hero-viewers">—</b> &nbsp;•&nbsp; লাইভ ভিউ: <b id="bbb-ott-liveviews">…</b> &nbsp;•&nbsp; </span><span id="bbb-ott-hero-finale">ফিনালে: ৬ ডিসেম্বর, রাত ৮:৩০</span></div>
+      <!-- site-123: Finale countdown bar (Bangla only) — fills as 8:30 PM
+           approaches, bursts into the boom at 8:30 PM. -->
+      <div class="bbb-ott-cdbar-wrap" id="bbb-ott-cdbar-wrap">
+        <div class="bbb-ott-cdbar" id="bbb-ott-cdbar">
+          <div class="bbb-ott-cdbar-fill" id="bbb-ott-cdbar-fill"></div>
+          <div class="bbb-ott-cdbar-tip" id="bbb-ott-cdbar-tip"></div>
+          <div class="bbb-ott-cdbar-row" id="bbb-ott-cdbar-row">
+            <div class="bbb-ott-cdbar-cell"><span class="bbb-ott-cdbar-num" id="bbb-ott-cd-ss">00</span><span class="bbb-ott-cdbar-lab">SECONDS</span></div>
+            <span class="bbb-ott-cdbar-colon">:</span>
+            <div class="bbb-ott-cdbar-cell"><span class="bbb-ott-cdbar-num" id="bbb-ott-cd-mm">00</span><span class="bbb-ott-cdbar-lab">MINUTES</span></div>
+            <span class="bbb-ott-cdbar-colon">:</span>
+            <div class="bbb-ott-cdbar-cell"><span class="bbb-ott-cdbar-num" id="bbb-ott-cd-hh">00</span><span class="bbb-ott-cdbar-lab">HOURS</span></div>
+          </div>
+        </div>
+        <div class="bbb-ott-cdbar-pct"><span>FINALE DAY PROGRESS</span><span id="bbb-ott-cdbar-pct">--%</span></div>
+      </div>
       <div class="bbb-ott-hero-dots"><span class="bbb-ott-hero-slide-label" id="bbb-ott-hero-slide-label">Rajveer</span></div>
     </div>
+    <canvas class="bbb-ott-cdbar-fx" id="bbb-ott-cdbar-fx"></canvas>
     <!-- Profile (site-59): circular avatar top-right; name comes from Gmail,
          avatar is a random unique one assigned per Google account. -->
     <button type="button" class="bbb-ott-profilebtn" id="bbb-ott-profilebtn" title="Profile">
@@ -3205,6 +3235,168 @@
   /* site-122: Bangla voting CLOSED (finale Dec 6, 2026; Hotstar closed the
      official voting line). Hindi (Bigg Boss 20) voting stays open. */
   function bbbVotingClosed(){ return bbbMode !== "hindi"; }
+  /* site-123: Finale countdown bar (Bangla only). Fills from midnight to
+     8:30 PM Dhaka; at 8:30 PM the bar bursts into the boom (fireball +
+     visual only, no sound). */
+  var bbbCdTarget = Date.UTC(2026, 11, 6, 14, 30, 0); /* 8:30 PM Dhaka */
+  var bbbCdStart = Date.UTC(2026, 11, 5, 18, 0, 0);   /* midnight Dhaka */
+  var bbbCdWrap = document.getElementById("bbb-ott-cdbar-wrap");
+  var bbbCdBar = document.getElementById("bbb-ott-cdbar");
+  var bbbCdFill = document.getElementById("bbb-ott-cdbar-fill");
+  var bbbCdTip = document.getElementById("bbb-ott-cdbar-tip");
+  var bbbCdPct = document.getElementById("bbb-ott-cdbar-pct");
+  var bbbCdSs = document.getElementById("bbb-ott-cd-ss");
+  var bbbCdMm = document.getElementById("bbb-ott-cd-mm");
+  var bbbCdHh = document.getElementById("bbb-ott-cd-hh");
+  var bbbCdFx = document.getElementById("bbb-ott-cdbar-fx");
+  var bbbCdHero = document.getElementById("bbb-ott-hero");
+  var bbbCdDone = false, bbbCdActive = false, bbbCdTimer = null;
+  function bbbCdPad(n){ return (n < 10 ? "0" : "") + n; }
+  function bbbCdClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function bbbCdReduced(){
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+  function bbbCdHide(){
+    if (bbbCdTimer) { clearInterval(bbbCdTimer); bbbCdTimer = null; }
+    if (bbbCdWrap) bbbCdWrap.style.display = "none";
+  }
+  function bbbCdTick(){
+    var now = Date.now();
+    var diff = bbbCdTarget - now;
+    if (diff <= 0) {
+      if (bbbCdActive && bbbMode !== "hindi") bbbCdBoom();
+      else bbbCdHide();
+      return;
+    }
+    if (bbbMode === "hindi") return;
+    bbbCdActive = true;
+    var h = Math.floor(diff / 3600000), m = Math.floor(diff % 3600000 / 60000), s = Math.floor(diff % 60000 / 1000);
+    if (bbbCdSs) bbbCdSs.textContent = bbbCdPad(s);
+    if (bbbCdMm) bbbCdMm.textContent = bbbCdPad(m);
+    if (bbbCdHh) bbbCdHh.textContent = bbbCdPad(h);
+    var p = bbbCdClamp((now - bbbCdStart) / (bbbCdTarget - bbbCdStart), 0, 1);
+    var pc = Math.round(p * 100);
+    if (bbbCdFill) bbbCdFill.style.width = pc + "%";
+    if (bbbCdTip) bbbCdTip.style.left = pc + "%";
+    if (bbbCdPct) bbbCdPct.textContent = pc + "%";
+  }
+  function bbbCdExplode(){
+    if (bbbCdReduced() || !bbbCdFx || !bbbCdBar || !bbbCdHero) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var W = bbbCdHero.clientWidth, H = bbbCdHero.clientHeight;
+    bbbCdFx.width = W * dpr; bbbCdFx.height = H * dpr;
+    var ctx = bbbCdFx.getContext("2d"); ctx.scale(dpr, dpr);
+    var r = bbbCdBar.getBoundingClientRect(), wr = bbbCdHero.getBoundingClientRect();
+    var cx = r.left - wr.left + r.width / 2, cy = r.top - wr.top + r.height / 2;
+    bbbCdFx.style.display = "block";
+    var fl = document.createElement("div");
+    fl.style.cssText = "position:absolute;inset:0;background:#fff;opacity:.92;pointer-events:none;z-index:11;";
+    bbbCdHero.appendChild(fl);
+    if (fl.animate) fl.animate([{opacity:.92},{opacity:0}],{duration:380,easing:"ease-out",fill:"forwards"}).onfinish = function(){ if (fl.parentNode) fl.parentNode.removeChild(fl); };
+    else setTimeout(function(){ if (fl.parentNode) fl.parentNode.removeChild(fl); }, 400);
+    var start = performance.now(), dur = 2400;
+    var sparks = [], smoke = [], shards = [];
+    var i, j, k, a, sp;
+    for (i = 0; i < 90; i++){
+      a = Math.random() * Math.PI * 2; sp = 2.5 + Math.random() * 13;
+      sparks.push({x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 1.4, r:0.8 + Math.random()*2.6, life:1, decay:0.005 + Math.random()*0.016, seed:Math.random()*10});
+    }
+    for (j = 0; j < 16; j++){
+      smoke.push({x:cx + (Math.random()-0.5)*60, y:cy + (Math.random()-0.5)*44, r:14 + Math.random()*24, vy:-(0.4 + Math.random()*0.7), vx:(Math.random()-0.5)*0.6, life:1, decay:0.003 + Math.random()*0.0035});
+    }
+    var shardColors = ["#f2b705","#8a6100","#3a3a40","#ff7a00","#d4d4d4"];
+    for (k = 0; k < 10; k++){
+      a = Math.random() * Math.PI * 2; sp = 3 + Math.random() * 9;
+      shards.push({x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 2, rot:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.35, w:8 + Math.random()*18, h:4 + Math.random()*8, life:1, decay:0.008 + Math.random()*0.01, c:shardColors[k % shardColors.length]});
+    }
+    function frame(now){
+      var t = (now - start) / dur;
+      if (t >= 1){ ctx.clearRect(0, 0, W, H); bbbCdFx.style.display = "none"; return; }
+      ctx.clearRect(0, 0, W, H);
+      if (t < 0.5){
+        var rw = 16 + t * 2 * W * 0.45;
+        ctx.beginPath(); ctx.arc(cx, cy, rw, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,228,165," + (0.6 * (1 - t / 0.5)) + ")"; ctx.lineWidth = 3.5; ctx.stroke();
+      }
+      var fr = 14 + t * 250;
+      if (t < 0.62){
+        var al = 1 - t / 0.62;
+        ctx.globalCompositeOperation = "lighter";
+        var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, fr);
+        g.addColorStop(0, "rgba(255,255,240," + al + ")");
+        g.addColorStop(0.2, "rgba(255,216,95," + (al * 0.96) + ")");
+        g.addColorStop(0.48, "rgba(255,118,14," + (al * 0.88) + ")");
+        g.addColorStop(0.75, "rgba(215,38,0," + (al * 0.55) + ")");
+        g.addColorStop(1, "rgba(120,0,0,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, fr, 0, Math.PI * 2); ctx.fill();
+        var b, ba, bx, by, br, bg2;
+        for (b = 0; b < 10; b++){
+          ba = (b / 10) * Math.PI * 2 + t * 2.6;
+          bx = cx + Math.cos(ba) * fr * 0.74; by = cy + Math.sin(ba) * fr * 0.74;
+          br = fr * 0.32 * (0.6 + 0.4 * Math.sin(b * 3.3 + t * 13));
+          bg2 = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+          bg2.addColorStop(0, "rgba(255,175,50," + (al * 0.8) + ")");
+          bg2.addColorStop(1, "rgba(255,60,0,0)");
+          ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
+      }
+      if (t > 0.45 && t < 1){
+        var ga = 0.35 * (1 - (t - 0.45) / 0.55);
+        var gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 90);
+        gg.addColorStop(0, "rgba(255,120,20," + ga + ")");
+        gg.addColorStop(1, "rgba(255,120,20,0)");
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.fill();
+      }
+      smoke.forEach(function(s){
+        s.x += s.vx; s.y += s.vy; s.r += 1.1; s.life -= s.decay;
+        if (s.life > 0){
+          var sg = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+          sg.addColorStop(0, "rgba(70,60,55," + (0.4 * s.life) + ")");
+          sg.addColorStop(1, "rgba(70,60,55,0)");
+          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      shards.forEach(function(sh){
+        sh.vy += 0.22; sh.x += sh.vx; sh.y += sh.vy; sh.rot += sh.vr; sh.life -= sh.decay;
+        if (sh.life > 0){
+          ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
+          ctx.globalAlpha = sh.life; ctx.fillStyle = sh.c;
+          ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
+          ctx.restore(); ctx.globalAlpha = 1;
+        }
+      });
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      sparks.forEach(function(p){
+        p.vy += 0.15; p.x += p.vx; p.y += p.vy; p.vx *= 0.984; p.vy *= 0.984; p.life -= p.decay;
+        if (p.life > 0){
+          var fl2 = 0.55 + 0.45 * Math.sin(now / 26 + p.seed * 7);
+          ctx.strokeStyle = "rgba(255," + Math.floor(150 + 85 * p.life) + ",45," + (p.life * fl2) + ")";
+          ctx.lineWidth = Math.max(0.6, p.r * p.life);
+          ctx.beginPath(); ctx.moveTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2); ctx.lineTo(p.x, p.y); ctx.stroke();
+          ctx.fillStyle = "rgba(255,220,120," + (p.life * fl2) + ")";
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.4, p.r * p.life * 0.55), 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      ctx.globalCompositeOperation = "source-over";
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function bbbCdBoom(){
+    if (bbbCdDone) return;
+    bbbCdDone = true;
+    if (bbbCdTimer) { clearInterval(bbbCdTimer); bbbCdTimer = null; }
+    if (!bbbCdReduced()) {
+      if (bbbCdBar && bbbCdBar.animate) {
+        try { bbbCdBar.animate([{transform:"scale(1) rotate(0deg)",opacity:1},{transform:"scale(1.12) rotate(1.5deg)",opacity:0.9},{transform:"scale(.6) rotate(-2deg)",opacity:0}],{duration:600,easing:"ease-in",fill:"forwards"}); } catch (e) {}
+      }
+      bbbCdExplode();
+    }
+    setTimeout(function(){ bbbCdHide(); }, bbbCdReduced() ? 400 : 2500);
+  }
+  if (bbbCdWrap) { bbbCdTick(); bbbCdTimer = setInterval(bbbCdTick, 1000); }
   var VOTE99 = [
     {key:"Rajveer Dey", short:"Rajveer", photo:"/contestants/rajveer.jpg"},
     {key:"Srijla Guha", short:"Srijla", photo:"/contestants/srijla.jpg"},
