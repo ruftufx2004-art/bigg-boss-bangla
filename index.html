@@ -3342,7 +3342,7 @@
   }
   function bbbCdExplode(){
     if (bbbCdReduced() || !bbbCdFx || !bbbCdBar || !bbbCdHero) return;
-    var dpr = window.devicePixelRatio || 1;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     var W = bbbCdHero.clientWidth, H = bbbCdHero.clientHeight;
     bbbCdFx.width = W * dpr; bbbCdFx.height = H * dpr;
     var ctx = bbbCdFx.getContext("2d"); ctx.scale(dpr, dpr);
@@ -3357,26 +3357,22 @@
     var start = performance.now(), dur = 2400;
     var sparks = [], smoke = [], shards = [];
     var i, j, k, a, sp;
-    for (i = 0; i < 170; i++){
+    for (i = 0; i < 90; i++){
       a = Math.random() * Math.PI * 2; sp = 2.5 + Math.random() * 13;
       sparks.push({x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 1.4, r:0.8 + Math.random()*2.6, life:1, decay:0.005 + Math.random()*0.016, seed:Math.random()*10});
     }
-    for (j = 0; j < 26; j++){
+    for (j = 0; j < 16; j++){
       smoke.push({x:cx + (Math.random()-0.5)*60, y:cy + (Math.random()-0.5)*44, r:14 + Math.random()*24, vy:-(0.4 + Math.random()*0.7), vx:(Math.random()-0.5)*0.6, life:1, decay:0.003 + Math.random()*0.0035});
     }
     var shardColors = ["#f2b705","#8a6100","#3a3a40","#ff7a00","#d4d4d4"];
-    for (k = 0; k < 16; k++){
+    for (k = 0; k < 10; k++){
       a = Math.random() * Math.PI * 2; sp = 3 + Math.random() * 9;
       shards.push({x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 2, rot:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.35, w:8 + Math.random()*18, h:4 + Math.random()*8, life:1, decay:0.008 + Math.random()*0.01, c:shardColors[k % shardColors.length]});
     }
     function frame(now){
       var t = (now - start) / dur;
-      if (t >= 1){ ctx.clearRect(0, 0, W, H); bbbCdFx.style.display = "none"; bbbCdHero.style.transform = ""; return; }
+      if (t >= 1){ ctx.clearRect(0, 0, W, H); bbbCdFx.style.display = "none"; return; }
       ctx.clearRect(0, 0, W, H);
-      if (t < 0.38){
-        var mag = (1 - t / 0.38) * 11;
-        bbbCdHero.style.transform = "translate(" + ((Math.random()-0.5)*2*mag).toFixed(1) + "px," + ((Math.random()-0.5)*2*mag).toFixed(1) + "px)";
-      } else { bbbCdHero.style.transform = ""; }
       if (t < 0.5){
         var rw = 16 + t * 2 * W * 0.45;
         ctx.beginPath(); ctx.arc(cx, cy, rw, 0, Math.PI * 2);
