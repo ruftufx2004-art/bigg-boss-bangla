@@ -842,7 +842,6 @@
             <span class="bbb-ott-cdbar-colon">:</span>
             <div class="bbb-ott-cdbar-cell"><span class="bbb-ott-cdbar-num" id="bbb-ott-cd-hh">00</span><span class="bbb-ott-cdbar-lab">HOURS</span></div>
           </div>
-          <audio id="bbb-ott-cdbar-audio" preload="auto" src="https://bigg-boss-bangla.pages.dev/explosion.mp3"></audio>
         </div>
         <div class="bbb-ott-cdbar-pct"><span>FINALE DAY PROGRESS</span><span id="bbb-ott-cdbar-pct">--%</span></div>
       </div>
@@ -3238,7 +3237,7 @@
   function bbbVotingClosed(){ return bbbMode !== "hindi"; }
   /* site-123: Finale countdown bar (Bangla only). Fills from midnight to
      8:30 PM Dhaka; at 8:30 PM the bar bursts into the boom (fireball +
-     real explosion sound). */
+     visual only, no sound). */
   var bbbCdTarget = Date.UTC(2026, 11, 6, 14, 30, 0); /* 8:30 PM Dhaka */
   var bbbCdStart = Date.UTC(2026, 11, 5, 18, 0, 0);   /* midnight Dhaka */
   var bbbCdWrap = document.getElementById("bbb-ott-cdbar-wrap");
@@ -3250,9 +3249,8 @@
   var bbbCdMm = document.getElementById("bbb-ott-cd-mm");
   var bbbCdHh = document.getElementById("bbb-ott-cd-hh");
   var bbbCdFx = document.getElementById("bbb-ott-cdbar-fx");
-  var bbbCdAudio = document.getElementById("bbb-ott-cdbar-audio");
   var bbbCdHero = document.getElementById("bbb-ott-hero");
-  var bbbCdDone = false, bbbCdActive = false, bbbCdTimer = null, bbbCdCtx = null;
+  var bbbCdDone = false, bbbCdActive = false, bbbCdTimer = null;
   function bbbCdPad(n){ return (n < 10 ? "0" : "") + n; }
   function bbbCdClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
   function bbbCdReduced(){
@@ -3281,64 +3279,6 @@
     if (bbbCdFill) bbbCdFill.style.width = pc + "%";
     if (bbbCdTip) bbbCdTip.style.left = pc + "%";
     if (bbbCdPct) bbbCdPct.textContent = pc + "%";
-  }
-  function bbbCdNbuf(ctx, dur, shape){
-    var b = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate), d = b.getChannelData(0);
-    for (var i = 0; i < d.length; i++){
-      var x = i / d.length;
-      if (shape === "brown") d[i] = ((d[i - 1] || 0) + 0.02 * (Math.random() * 2 - 1)) / 1.02 * 3.5;
-      else d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, shape === "body" ? 2.0 : 1);
-    }
-    return b;
-  }
-  function bbbCdSynthBoom(){
-    try {
-      if (!bbbCdCtx) bbbCdCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (bbbCdCtx.state === "suspended") bbbCdCtx.resume();
-      var ctx = bbbCdCtx, t = ctx.currentTime;
-      var master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
-      var crack = ctx.createBufferSource(); crack.buffer = bbbCdNbuf(ctx, 0.12);
-      var ch = ctx.createBiquadFilter(); ch.type = "highpass"; ch.frequency.value = 1400;
-      var cg = ctx.createGain(); cg.gain.setValueAtTime(0.9, t); cg.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-      crack.connect(ch); ch.connect(cg); cg.connect(master); crack.start(t);
-      var body = ctx.createBufferSource(); body.buffer = bbbCdNbuf(ctx, 1.8, "body");
-      var bl = ctx.createBiquadFilter(); bl.type = "lowpass";
-      bl.frequency.setValueAtTime(3600, t); bl.frequency.exponentialRampToValueAtTime(85, t + 1.8);
-      var bg = ctx.createGain(); bg.gain.setValueAtTime(1.0, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
-      body.connect(bl); bl.connect(bg); bg.connect(master); body.start(t);
-      var o = ctx.createOscillator(); o.type = "sine";
-      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(26, t + 1.1);
-      var og = ctx.createGain(); og.gain.setValueAtTime(1.0, t); og.gain.exponentialRampToValueAtTime(0.001, t + 1.25);
-      o.connect(og); og.connect(master); o.start(t); o.stop(t + 1.25);
-      var rum = ctx.createBufferSource(); rum.buffer = bbbCdNbuf(ctx, 2.8, "brown");
-      var rl = ctx.createBiquadFilter(); rl.type = "lowpass"; rl.frequency.value = 150;
-      var rg = ctx.createGain(); rg.gain.setValueAtTime(0.0001, t + 0.05); rg.gain.exponentialRampToValueAtTime(0.75, t + 0.35); rg.gain.exponentialRampToValueAtTime(0.001, t + 2.8);
-      rum.connect(rl); rl.connect(rg); rg.connect(master); rum.start(t + 0.05);
-    } catch (e) {}
-  }
-  function bbbCdSubThump(){
-    try {
-      if (!bbbCdCtx) bbbCdCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (bbbCdCtx.state === "suspended") bbbCdCtx.resume();
-      var ctx = bbbCdCtx, t = ctx.currentTime;
-      var o = ctx.createOscillator(); o.type = "sine";
-      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(26, t + 1.1);
-      var og = ctx.createGain(); og.gain.setValueAtTime(0.7, t); og.gain.exponentialRampToValueAtTime(0.001, t + 1.25);
-      o.connect(og); og.connect(ctx.destination); o.start(t); o.stop(t + 1.25);
-    } catch (e) {}
-  }
-  function bbbCdPlayBoom(){
-    var played = false;
-    try {
-      if (bbbCdAudio) {
-        bbbCdAudio.currentTime = 0;
-        bbbCdAudio.volume = 1.0;
-        var p = bbbCdAudio.play();
-        if (p && p.catch) p.catch(function(){ bbbCdSynthBoom(); });
-        played = true;
-      }
-    } catch (e) { bbbCdSynthBoom(); }
-    if (played) bbbCdSubThump();
   }
   function bbbCdExplode(){
     if (bbbCdReduced() || !bbbCdFx || !bbbCdBar || !bbbCdHero) return;
@@ -3448,7 +3388,6 @@
     if (bbbCdDone) return;
     bbbCdDone = true;
     if (bbbCdTimer) { clearInterval(bbbCdTimer); bbbCdTimer = null; }
-    bbbCdPlayBoom();
     if (!bbbCdReduced()) {
       if (bbbCdBar && bbbCdBar.animate) {
         try { bbbCdBar.animate([{transform:"scale(1) rotate(0deg)",opacity:1},{transform:"scale(1.12) rotate(1.5deg)",opacity:0.9},{transform:"scale(.6) rotate(-2deg)",opacity:0}],{duration:600,easing:"ease-in",fill:"forwards"}); } catch (e) {}
@@ -3457,16 +3396,6 @@
     }
     setTimeout(function(){ bbbCdHide(); }, bbbCdReduced() ? 400 : 2500);
   }
-  /* Audio unlock: resume the AudioContext on the first user gesture so the
-     boom sound can play at 8:30 PM. */
-  ["pointerdown","touchstart","keydown"].forEach(function(ev){
-    document.addEventListener(ev, function(){
-      try {
-        if (!bbbCdCtx) bbbCdCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (bbbCdCtx.state === "suspended") bbbCdCtx.resume();
-      } catch (e) {}
-    }, { once: true, passive: true });
-  });
   if (bbbCdWrap) { bbbCdTick(); bbbCdTimer = setInterval(bbbCdTick, 1000); }
   var VOTE99 = [
     {key:"Rajveer Dey", short:"Rajveer", photo:"/contestants/rajveer.jpg"},
